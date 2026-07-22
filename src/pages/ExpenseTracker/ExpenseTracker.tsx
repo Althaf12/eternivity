@@ -86,7 +86,7 @@ export default function ExpenseTracker() {
             <span className={styles.badge}>💱 10 Currencies</span>
           </div>
           <a
-            href="https://expenses.eternivity.com"
+            href="https://expensetracker.eternivity.com"
             target="_blank"
             rel="noopener noreferrer"
             className={styles.heroCta}
