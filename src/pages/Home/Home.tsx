@@ -3,6 +3,7 @@ import styles from './Home.module.css'
 import logo from '../../logo/eternivity.webp'
 import expenseTrackerLogo from '../../logo/expense_tracker.webp'
 import passwordVaultLogo from '../../logo/password_vault.webp'
+import cricketScorerLogo from '../../logo/cricket_scorer.svg'
 import { useAuth } from '../../context/AuthContext'
 import { Link, useLocation } from 'react-router-dom'
 import { config } from '../../config'
@@ -121,6 +122,27 @@ export default function Home() {
                   rel="noopener noreferrer"
                 >
                   Open Password Vault
+                </a>
+              </article>
+
+              <article
+                className={`${styles.card} ${styles['card-clickable']}`}
+                style={{ backgroundImage: `linear-gradient(rgba(10,10,20,0.68), rgba(10,10,20,0.68)), url(${cricketScorerLogo})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
+                onClick={() => window.location.href = '/services/cricket-scorer'}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => e.key === 'Enter' && (window.location.href = '/services/cricket-scorer')}
+              >
+                <h3>Cricket Scorer</h3>
+                <p>Score limited-overs cricket ball by ball, even without signal. Share a live link and keep every scorecard.</p>
+                <a
+                  className={styles.btn}
+                  href={config.services.cricketScorer}
+                  onClick={(e) => { e.stopPropagation(); handleServiceClick(e, config.services.cricketScorer); }}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open Cricket Scorer
                 </a>
               </article>
 

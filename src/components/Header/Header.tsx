@@ -83,6 +83,17 @@ export default function Header() {
                     <small>Coming soon</small>
                   </div>
                 </Link>
+                <Link
+                  to="/services/cricket-scorer"
+                  className={styles['services-item']}
+                  onClick={() => setShowServices(false)}
+                >
+                  <span>🏏</span>
+                  <div>
+                    <strong>Cricket Scorer</strong>
+                    <small>Ball-by-ball scoring and live links</small>
+                  </div>
+                </Link>
               </div>
             )}
           </div>
