@@ -127,7 +127,7 @@ export default function Home() {
 
               <article
                 className={`${styles.card} ${styles['card-clickable']}`}
-                style={{ backgroundImage: `linear-gradient(rgba(10,10,20,0.68), rgba(10,10,20,0.68)), url(${cricketScorerLogo})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
+                style={{ backgroundImage: `linear-gradient(rgba(10,10,20,0.68), rgba(10,10,20,0.68)), url("${cricketScorerLogo}")`, backgroundSize: 'cover', backgroundPosition: 'center' }}
                 onClick={() => window.location.href = '/services/cricket-scorer'}
                 role="button"
                 tabIndex={0}
