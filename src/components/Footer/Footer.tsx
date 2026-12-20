@@ -6,17 +6,13 @@ export default function Footer() {
   return (
     <footer className={styles['site-footer']}>
       <div className={`container ${styles['footer-content']}`}>
-        <nav className={styles['footer-links']}>
-          <Link to="/">Home</Link>
+        <p className={styles.copyright}>© {new Date().getFullYear()} Eternivity</p>
+        <nav className={styles['footer-links']} aria-label="Footer">
           <Link to="/about">About</Link>
           <Link to="/contact">Contact</Link>
-          <Link to="/privacy">Privacy Policy</Link>
-          <Link to="/safe-usage">Safe Usage</Link>
+          <Link to="/privacy">Privacy policy</Link>
+          <Link to="/safe-usage">Safe usage</Link>
         </nav>
-        
-        <p className={styles.copyright}>
-          © {new Date().getFullYear()} Eternivity<span className="tm">TM</span>. All rights reserved.
-        </p>
       </div>
     </footer>
   )

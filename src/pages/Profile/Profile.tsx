@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { authService } from '../../services/authService';
+import { CircleCheck, KeyRound, LogOut, Package, ShieldCheck } from 'lucide-react';
 import styles from './Profile.module.css';
 
 export default function Profile() {
@@ -74,7 +75,7 @@ export default function Profile() {
     setIsChangingPassword(true);
     try {
       await authService.changePassword(oldPassword, newPassword);
-      setChangePasswordSuccess('Password changed successfully. Please login again.');
+      setChangePasswordSuccess('Password changed. Sign in again with the new one.');
       setOldPassword('');
       setNewPassword('');
       setTimeout(() => {
@@ -107,7 +108,7 @@ export default function Profile() {
     setIsSettingPassword(true);
     try {
       await authService.setPassword(password, confirmPassword);
-      setSetPasswordSuccess('Password set successfully! You can now log in with your email and password.');
+      setSetPasswordSuccess('Password set. You can now sign in with your email and password.');
       setPassword('');
       setConfirmPassword('');
       // Refresh user data to update hasPassword
@@ -142,7 +143,7 @@ export default function Profile() {
       setMfaSecret(data.secret);
       setMfaStep('qr');
     } catch (err) {
-      setMfaError(err instanceof Error ? err.message : 'Failed to setup MFA');
+      setMfaError(err instanceof Error ? err.message : 'Could not start two-step sign-in setup');
       setMfaStep('idle');
     }
   };
@@ -161,7 +162,7 @@ export default function Profile() {
       setMfaOtp('');
       await refreshUser();
     } catch (err) {
-      setMfaError(err instanceof Error ? err.message : 'Invalid OTP code');
+      setMfaError(err instanceof Error ? err.message : 'That code did not work. Try the current one');
     } finally {
       setMfaLoading(false);
     }
@@ -182,7 +183,7 @@ export default function Profile() {
       setMfaError('');
       await refreshUser();
     } catch (err) {
-      setMfaError(err instanceof Error ? err.message : 'Failed to disable MFA');
+      setMfaError(err instanceof Error ? err.message : 'Could not turn off two-step sign-in');
     } finally {
       setMfaLoading(false);
     }
@@ -201,8 +202,8 @@ export default function Profile() {
 
   return (
     <section className={`page container ${styles['profile-page']}`}>
-      <h2>My Profile</h2>
-      <p>Manage your account settings and subscriptions</p>
+      <h1>Account</h1>
+      <p className={styles.lead}>Your details, password, apps and two-step sign-in</p>
 
       <div className={styles['profile-grid']}>
         {/* Left Column - User Info */}
@@ -222,8 +223,7 @@ export default function Profile() {
           </div>
 
           <div className={styles['card-header']}>
-            <span>📋</span>
-            <h3>Account Details</h3>
+            <h3>Details</h3>
           </div>
 
           <div className={styles['info-row']}>
@@ -241,21 +241,21 @@ export default function Profile() {
                 className={`${styles['action-btn']} ${styles.primary}`}
                 onClick={openSetPasswordModal}
               >
-                🔐 Set Password
+                <KeyRound size={16} strokeWidth={1.5} /> Set password
               </button>
             ) : (
               <button
                 className={`${styles['action-btn']} ${styles.primary}`}
                 onClick={handleResetPassword}
               >
-                🔐 Reset Password
+                <KeyRound size={16} strokeWidth={1.5} /> Reset password
               </button>
             )}
             <button
               className={`${styles['action-btn']} ${styles.danger}`}
               onClick={logout}
             >
-              🚪 Logout
+              <LogOut size={16} strokeWidth={1.5} /> Sign out
             </button>
           </div>
         </div>
@@ -263,8 +263,7 @@ export default function Profile() {
         {/* Right Column - Subscriptions */}
         <div className={styles['profile-card']}>
           <div className={styles['card-header']}>
-            <span>⭐</span>
-            <h3>My Subscriptions</h3>
+            <h3>Apps</h3>
           </div>
 
           {subscriptions.length > 0 ? (
@@ -298,14 +297,14 @@ export default function Profile() {
                 return (
                   <div key={name} className={styles['subscription-item']}>
                     <div className={styles['subscription-info']}>
-                      <div className={styles['subscription-icon']}>📦</div>
+                      <div className={styles['subscription-icon']}><Package size={16} strokeWidth={1.5} /></div>
                       <div className={styles['subscription-details']}>
-                        <h5>{name}</h5>
+                        <h5>{name.replace(/([a-z])([A-Z])/g, '$1 $2')}</h5>
                         <div className={styles['subscription-meta']}>
-                          <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
-                            <span className={styles['subscription-plan']}>Plan: {String(plan)}</span>
+                          <div className={styles['subscription-line']}>
+                            <span className={styles['subscription-plan']}>{String(plan)} plan</span>
                             {expiryDisplay && (
-                              <span className={styles['subscription-expiry']}>Expires: {expiryDisplay}</span>
+                              <span className={styles['subscription-expiry']}>Expires {expiryDisplay}</span>
                             )}
                           </div>
 
@@ -320,7 +319,7 @@ export default function Profile() {
                       className={`${styles['subscription-status']} ${isActive ? styles['status-active'] : styles['status-inactive']}`}
                       aria-label={`Subscription status: ${status}`}
                     >
-                      {String(status)}
+                      {String(status).charAt(0).toUpperCase() + String(status).slice(1).toLowerCase()}
                     </span>
                   </div>
                 );
@@ -328,11 +327,8 @@ export default function Profile() {
             </div>
           ) : (
             <div className={styles['no-subscriptions']}>
-              <span>📭</span>
-              <p>No active subscriptions yet</p>
-              <p style={{ fontSize: '0.85rem' }}>
-                Explore our services and subscribe to unlock premium features!
-              </p>
+              <p>No apps yet</p>
+              <p>Apps you open with this account appear here</p>
             </div>
           )}
         </div>
@@ -340,8 +336,7 @@ export default function Profile() {
         {/* MFA / Two-Factor Authentication */}
         <div className={styles['profile-card']}>
           <div className={styles['card-header']}>
-            <span>🛡️</span>
-            <h3>Two-Factor Authentication</h3>
+            <h3>Two-step sign-in</h3>
           </div>
 
           {user?.mfaEnabled ? (
@@ -349,10 +344,10 @@ export default function Profile() {
             <div className={styles['mfa-section']}>
               <div className={styles['mfa-status-badge']}>
                 <span className={styles['mfa-status-dot']} />
-                MFA is enabled
+                On
               </div>
               <p className={styles['mfa-desc']}>
-                Your account is protected with Google Authenticator.
+                Signing in asks for a code from your authenticator app
               </p>
 
               {mfaStep === 'disable' ? (
@@ -361,7 +356,7 @@ export default function Profile() {
                     <div className={`${styles.message} ${styles.error}`}>{mfaError}</div>
                   )}
                   <div className={styles['form-group']}>
-                    <label htmlFor="disableOtp">Enter OTP to confirm</label>
+                    <label htmlFor="disableOtp">Enter a code to confirm</label>
                     <input
                       type="text"
                       id="disableOtp"
@@ -388,7 +383,7 @@ export default function Profile() {
                       className={`${styles['action-btn']} ${styles.danger}`}
                       disabled={mfaLoading}
                     >
-                      {mfaLoading ? 'Disabling...' : 'Disable MFA'}
+                      {mfaLoading ? 'Turning off…' : 'Turn off'}
                     </button>
                   </div>
                 </form>
@@ -397,7 +392,7 @@ export default function Profile() {
                   className={`${styles['action-btn']} ${styles.danger}`}
                   onClick={() => { setMfaStep('disable'); setMfaOtp(''); setMfaError(''); }}
                 >
-                  🔓 Disable MFA
+                  Turn off
                 </button>
               )}
             </div>
@@ -407,34 +402,34 @@ export default function Profile() {
               {mfaStep === 'idle' && (
                 <>
                   <p className={styles['mfa-desc']}>
-                    Add an extra layer of security to your account using Google Authenticator.
+                    Ask for a 6-digit code from an authenticator app each time you sign in
                   </p>
                   <button
                     className={`${styles['action-btn']} ${styles.primary}`}
                     onClick={handleEnableMfa}
                   >
-                    🛡️ Enable MFA
+                    <ShieldCheck size={16} strokeWidth={1.5} /> Turn on
                   </button>
                 </>
               )}
 
               {mfaStep === 'loading' && (
                 <div className={styles['mfa-loading']}>
-                  <p>Setting up MFA...</p>
+                  <p>Setting up…</p>
                 </div>
               )}
 
               {mfaStep === 'qr' && (
                 <div className={styles['mfa-setup']}>
                   <p className={styles['mfa-desc']}>
-                    Scan this QR code with Google Authenticator, then enter the 6-digit code below.
+                    Scan this code with your authenticator app, then enter the 6-digit code it shows
                   </p>
                   <div className={styles['mfa-qr']}>
-                    <img src={mfaQrImage} alt="MFA QR Code" />
+                    <img src={mfaQrImage} alt="QR code for your authenticator app" />
                   </div>
                   {mfaSecret && (
                     <div className={styles['mfa-secret']}>
-                      <label>Manual entry key:</label>
+                      <label>Or enter this key</label>
                       <code>{mfaSecret}</code>
                     </div>
                   )}
@@ -443,7 +438,7 @@ export default function Profile() {
                       <div className={`${styles.message} ${styles.error}`}>{mfaError}</div>
                     )}
                     <div className={styles['form-group']}>
-                      <label htmlFor="setupOtp">Verification Code</label>
+                      <label htmlFor="setupOtp">Code</label>
                       <input
                         type="text"
                         id="setupOtp"
@@ -451,7 +446,7 @@ export default function Profile() {
                         maxLength={6}
                         value={mfaOtp}
                         onChange={(e) => setMfaOtp(e.target.value.replace(/\D/g, ''))}
-                        placeholder="Enter 6-digit code"
+                        placeholder="6-digit code"
                         required
                         disabled={mfaLoading}
                       />
@@ -470,7 +465,7 @@ export default function Profile() {
                         className={`${styles['action-btn']} ${styles.primary}`}
                         disabled={mfaLoading}
                       >
-                        {mfaLoading ? 'Verifying...' : 'Verify & Enable'}
+                        {mfaLoading ? 'Verifying…' : 'Verify and turn on'}
                       </button>
                     </div>
                   </form>
@@ -479,9 +474,9 @@ export default function Profile() {
 
               {mfaStep === 'success' && (
                 <div className={styles['mfa-success']}>
-                  <span>✅</span>
-                  <h4>MFA Enabled</h4>
-                  <p>Two-factor authentication has been successfully enabled on your account.</p>
+                  <CircleCheck size={20} strokeWidth={1.5} />
+                  <h4>Two-step sign-in is on</h4>
+                  <p>Next time you sign in, enter the code from your app.</p>
                   <button
                     className={`${styles['action-btn']} ${styles.primary}`}
                     onClick={resetMfaState}
@@ -499,8 +494,8 @@ export default function Profile() {
       {showChangePasswordModal && (
         <div className={styles['modal-overlay']} onClick={() => setShowChangePasswordModal(false)}>
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-            <h3>Change Password</h3>
-            <p>Enter your current password and a new password below.</p>
+            <h3>Change password</h3>
+            <p>Enter your current password, then the new one.</p>
 
             <form onSubmit={handleChangePassword}>
               {changePasswordError && (
@@ -511,26 +506,26 @@ export default function Profile() {
               )}
 
               <div className={styles['form-group']}>
-                <label htmlFor="oldPassword">Current Password</label>
+                <label htmlFor="oldPassword">Current password</label>
                 <input
                   type="password"
                   id="oldPassword"
                   value={oldPassword}
                   onChange={(e) => setOldPassword(e.target.value)}
-                  placeholder="Enter your current password"
+                 
                   required
                   disabled={isChangingPassword}
                 />
               </div>
 
               <div className={styles['form-group']}>
-                <label htmlFor="changeNewPassword">New Password</label>
+                <label htmlFor="changeNewPassword">New password</label>
                 <input
                   type="password"
                   id="changeNewPassword"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Enter new password (min 8 characters)"
+                  placeholder="At least 8 characters"
                   required
                   minLength={8}
                   disabled={isChangingPassword}
@@ -551,7 +546,7 @@ export default function Profile() {
                   className={`${styles['action-btn']} ${styles.primary}`}
                   disabled={isChangingPassword}
                 >
-                  {isChangingPassword ? 'Changing...' : 'Change Password'}
+                  {isChangingPassword ? 'Saving…' : 'Change password'}
                 </button>
               </div>
             </form>
@@ -563,8 +558,8 @@ export default function Profile() {
       {showSetPasswordModal && (
         <div className={styles['modal-overlay']} onClick={() => setShowSetPasswordModal(false)}>
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-            <h3>Set Your Password</h3>
-            <p>Create a password to enable email/password login alongside your Google account.</p>
+            <h3>Set a password</h3>
+            <p>Add a password so you can also sign in with your email, not only with Google.</p>
             
             <form onSubmit={handleSetPassword}>
               {setPasswordError && (
@@ -575,13 +570,13 @@ export default function Profile() {
               )}
 
               <div className={styles['form-group']}>
-                <label htmlFor="newPassword">New Password</label>
+                <label htmlFor="newPassword">New password</label>
                 <input
                   type="password"
                   id="newPassword"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter new password (min 8 characters)"
+                  placeholder="At least 8 characters"
                   required
                   minLength={8}
                   disabled={isSettingPassword}
@@ -589,7 +584,7 @@ export default function Profile() {
               </div>
 
               <div className={styles['form-group']}>
-                <label htmlFor="confirmNewPassword">Confirm Password</label>
+                <label htmlFor="confirmNewPassword">Confirm password</label>
                 <input
                   type="password"
                   id="confirmNewPassword"
@@ -616,7 +611,7 @@ export default function Profile() {
                   className={`${styles['action-btn']} ${styles.primary}`}
                   disabled={isSettingPassword}
                 >
-                  {isSettingPassword ? 'Setting...' : 'Set Password'}
+                  {isSettingPassword ? 'Saving…' : 'Set password'}
                 </button>
               </div>
             </form>

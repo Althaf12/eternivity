@@ -1,160 +1,141 @@
 import React from 'react'
-import styles from './Home.module.css'
-import logo from '../../logo/eternivity.webp'
-import expenseTrackerLogo from '../../logo/expense_tracker.webp'
-import passwordVaultLogo from '../../logo/password_vault.webp'
-import cricketScorerLogo from '../../logo/cricket_scorer.svg'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { ArrowUpRight, Box, Lock, LogIn } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
-import { Link, useLocation } from 'react-router-dom'
-import { config } from '../../config'
+import { services, type Service } from '../../config/services'
+import styles from './Home.module.css'
+
+const facts = [
+  { icon: LogIn, title: 'One account', text: 'Sign in once and every app knows who you are' },
+  { icon: Lock, title: 'Encrypted where it matters', text: 'Passwords are encrypted in your browser before they are saved' },
+  { icon: Box, title: 'One job each', text: 'Every app is small and does a single thing' },
+]
+
+const descriptions: Record<string, string> = {
+  'Expense Tracker': 'Record income and spending, plan the month’s bills and see where the money went',
+  'Password Vault': 'Keep your passwords in one place, encrypted in your browser before they are saved',
+  'Cricket Scorer': 'Score limited-overs cricket ball by ball, even without signal, and share a live link',
+}
+
+/** A small, true-to-life view of each app, built in code. */
+function Preview({ name }: { name: string }) {
+  if (name === 'Expense Tracker') {
+    return (
+      <div className={styles.preview} aria-hidden="true">
+        <div className={styles.previewHead}>
+          <span>Balance</span>
+          <strong>₹55,253</strong>
+        </div>
+        <ul className={styles.rows}>
+          <li><span>Salary</span><span className={styles.plus}>+₹62,000</span></li>
+          <li><span>Groceries</span><span>−₹1,240</span></li>
+          <li><span>Electricity</span><span>−₹2,399</span></li>
+        </ul>
+      </div>
+    )
+  }
+  if (name === 'Password Vault') {
+    return (
+      <div className={styles.preview} aria-hidden="true">
+        <ul className={styles.rows}>
+          <li><span>github.com</span><span className={styles.dots}>••••••••••</span></li>
+          <li><span>mail.google.com</span><span className={styles.dots}>••••••••••••</span></li>
+          <li><span>netbanking</span><span className={styles.dots}>•••••••••</span></li>
+        </ul>
+        <div className={styles.previewFoot}><Lock size={14} strokeWidth={1.5} /> Locked</div>
+      </div>
+    )
+  }
+  return (
+    <div className={`${styles.preview} ${styles.pitch}`} aria-hidden="true">
+      <div className={styles.previewHead}>
+        <span><i className={styles.live} /> Live</span>
+        <span>18.3 ov</span>
+      </div>
+      <ul className={styles.rows}>
+        <li><span>Lions</span><strong>142/6</strong></li>
+        <li><span>Tigers</span><span>158/7</span></li>
+      </ul>
+      <div className={styles.previewFoot}>Lions need 17 off 9 balls</div>
+    </div>
+  )
+}
+
+function ServiceCard({ service }: { service: Service }) {
+  const navigate = useNavigate()
+  // Sessions are HttpOnly cookies on .eternivity.com, so the app simply opens.
+  const open = (e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    window.open(service.url, '_blank', 'noopener')
+  }
+  return (
+    <article
+      className={styles.card}
+      onClick={() => navigate(service.page)}
+      role="link"
+      tabIndex={0}
+      onKeyDown={(e) => e.key === 'Enter' && navigate(service.page)}
+    >
+      <div className={styles.cardHead}>
+        <service.icon size={18} strokeWidth={1.5} />
+        <h3>{service.name}</h3>
+        {service.status && <span className={styles.status}>{service.status}</span>}
+      </div>
+      <p>{descriptions[service.name]}</p>
+      <Preview name={service.name} />
+      <div className={styles.cardFoot}>
+        <span className={styles.host}>{service.host}</span>
+        <a href={service.url} onClick={open} target="_blank" rel="noopener noreferrer" className={styles.open}>
+          Open <ArrowUpRight size={16} strokeWidth={1.5} />
+        </a>
+      </div>
+    </article>
+  )
+}
 
 export default function Home() {
-  const { isAuthenticated, user } = useAuth();
-  const location = useLocation();
-
-  const handleServiceClick = (e: React.MouseEvent<HTMLAnchorElement>, serviceUrl: string) => {
-    // With centralized SSO, authentication is handled via HttpOnly cookies
-    // set by auth.eternivity.com. No manual token/cookie handling needed.
-    // Simply open the service - the browser will automatically include
-    // the HttpOnly auth cookies for *.eternivity.com domains.
-    e.preventDefault();
-    window.open(serviceUrl, '_blank', 'noopener');
-  };
+  const { isAuthenticated, user } = useAuth()
+  const location = useLocation()
+  const from = encodeURIComponent(location.pathname)
 
   return (
-    <>
-      <section className={styles.hero}>
-        <div className={`container ${styles['hero-inner']}`}>
-          <div className={styles['hero-image']}>
-            <img src={logo} alt="Eternivity main" />
+    <div className={styles.home}>
+      <section className={`container ${styles.hero}`}>
+        <h1>Your money, passwords and cricket scores, under one sign-in</h1>
+        <p className={styles.lead}>
+          Eternivity is a small set of apps that each do one job. Each runs on its own address, and one account
+          opens all of them.
+        </p>
+        {!isAuthenticated ? (
+          <div className={styles.actions}>
+            <Link to={`/register?from=${from}`} className="btn-primary">Create account</Link>
+            <Link to={`/login?from=${from}`} className="btn-secondary">Sign in</Link>
           </div>
-          <div className={styles['hero-copy']}>
-            <h1>Eternivity<span className="tm">TM</span></h1>
-            <p className={styles.lead}>
-              Small, focused web services hosted as subdomains. Simple, fast, and modular.
-            </p>
-            <p className={styles.lead}>
-              Build your digital toolkit with purpose-driven applications.
-            </p>
-            <div className={styles['hero-cta']}>
-              {!isAuthenticated ? (
-                <>
-                  <Link to={`/register?from=${encodeURIComponent(location.pathname)}`} className="btn-primary">
-                    Get Started Free
-                  </Link>
-                  <Link to={`/login?from=${encodeURIComponent(location.pathname)}`} className="btn-secondary">
-                    Sign In
-                  </Link>
-                </>
-              ) : (
-                <span className={styles.badge}>
-                  👋 Welcome back, {user?.username}!
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
+        ) : (
+          <p className={styles.signedIn}>Signed in as {user?.username}</p>
+        )}
       </section>
 
-      <section className={styles.features}>
-        <div className="container">
-          <div className={styles['features-grid']}>
-            <div className={styles.feature} style={{ '--delay': 1 } as React.CSSProperties}>
-              <span className={styles['feature-icon']}>⚡</span>
-              <h4>Lightning Fast</h4>
-              <p>Optimized for speed and performance across all devices</p>
-            </div>
-            <div className={styles.feature} style={{ '--delay': 2 } as React.CSSProperties}>
-              <span className={styles['feature-icon']}>🔒</span>
-              <h4>Privacy First</h4>
-              <p>Your data stays secure with end-to-end encryption</p>
-            </div>
-            <div className={styles.feature} style={{ '--delay': 3 } as React.CSSProperties}>
-              <span className={styles['feature-icon']}>🎯</span>
-              <h4>Purpose Built</h4>
-              <p>Each service does one thing exceptionally well</p>
+      <section className={`container ${styles.facts}`} aria-label="How it works">
+        {facts.map((f) => (
+          <div key={f.title} className={styles.fact}>
+            <f.icon size={18} strokeWidth={1.5} />
+            <div>
+              <h4>{f.title}</h4>
+              <p>{f.text}</p>
             </div>
           </div>
-        </div>
+        ))}
       </section>
 
-      <section className={styles.services}>
-        <div className="container">
-          <h2>Available Services</h2>
-          <div className={styles.cards}>
-            <article
-              className={`${styles.card} ${styles['card-clickable']}`}
-              style={{ backgroundImage: `linear-gradient(rgba(10,10,20,0.68), rgba(10,10,20,0.68)), url(${expenseTrackerLogo})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
-              onClick={() => window.location.href = '/services/expense-tracker'}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => e.key === 'Enter' && (window.location.href = '/services/expense-tracker')}
-            >
-              <h3>Expense Tracker</h3>
-              <p>Personal expense tracking. Simple, private, and fast. Track your spending habits and manage your budget effectively.</p>
-              <a 
-                className={styles.btn} 
-                href={config.services.expenseTracker}
-                onClick={(e) => { e.stopPropagation(); handleServiceClick(e, config.services.expenseTracker); }}
-                target="_blank" 
-                rel="noopener noreferrer"
-              >
-                Open Expense Tracker
-              </a>
-            </article>
-            
-              <article
-                className={`${styles.card} ${styles['card-clickable']}`}
-                style={{ backgroundImage: `linear-gradient(rgba(10,10,20,0.68), rgba(10,10,20,0.68)), url(${passwordVaultLogo})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
-                onClick={() => window.location.href = '/services/password-vault'}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => e.key === 'Enter' && (window.location.href = '/services/password-vault')}
-              >
-                <h3>Password Vault</h3>
-                <p>Securely store and manage your passwords across services with strong encryption.
-                  <br />(App in development)</p>
-                <a
-                  className={styles.btn}
-                  href={config.services.passwordVault}
-                  onClick={(e) => { e.stopPropagation(); handleServiceClick(e, config.services.passwordVault); }}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Open Password Vault
-                </a>
-              </article>
-
-              <article
-                className={`${styles.card} ${styles['card-clickable']}`}
-                style={{ backgroundImage: `linear-gradient(rgba(10,10,20,0.68), rgba(10,10,20,0.68)), url("${cricketScorerLogo}")`, backgroundSize: 'cover', backgroundPosition: 'center' }}
-                onClick={() => window.location.href = '/services/cricket-scorer'}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => e.key === 'Enter' && (window.location.href = '/services/cricket-scorer')}
-              >
-                <h3>Cricket Scorer</h3>
-                <p>Score limited-overs cricket ball by ball, even without signal. Share a live link and keep every scorecard.</p>
-                <a
-                  className={styles.btn}
-                  href={config.services.cricketScorer}
-                  onClick={(e) => { e.stopPropagation(); handleServiceClick(e, config.services.cricketScorer); }}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Open Cricket Scorer
-                </a>
-              </article>
-
-              <article className={styles.card}>
-              <div className={styles['card-icon']}>📝</div>
-              <h3>More Coming Soon</h3>
-              <p>We're working on exciting new services. Stay tuned for task managers, note-taking apps, and more!</p>
-              <span className={styles.badge}>🚀 Coming Soon</span>
-            </article>
-          </div>
+      <section className={`container ${styles.services}`}>
+        <h2>Apps</h2>
+        <div className={styles.cards}>
+          {services.map((s) => <ServiceCard key={s.name} service={s} />)}
         </div>
+        <p className={styles.next}>More apps are on the way</p>
       </section>
-    </>
+    </div>
   )
 }

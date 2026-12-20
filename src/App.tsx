@@ -17,10 +17,10 @@ import CricketScorer from './pages/CricketScorer/CricketScorer'
 import Header from './components/Header/Header'
 import Footer from './components/Footer/Footer'
 import AuthModal from './components/AuthModal/AuthModal'
-import { ToastContainer, Confetti } from './components/Toast/Toast'
+import { ToastContainer } from './components/Toast/Toast'
 
 function AppContent() {
-  const { toasts, removeToast, showConfetti } = useAuth();
+  const { toasts, removeToast } = useAuth();
   
   return (
     <>
@@ -46,7 +46,6 @@ function AppContent() {
         <Footer />
       </div>
       <ToastContainer toasts={toasts} onRemove={removeToast} />
-      <Confetti show={showConfetti} />
       <AuthModal />
     </>
   );

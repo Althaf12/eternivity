@@ -4,15 +4,15 @@ import styles from './SafeUsage.module.css'
 export default function SafeUsage() {
   return (
     <section className={`page container ${styles.safeUsage}`}>
-      <h2>Safe Usage Policy</h2>
+      <h1>Safe usage policy</h1>
       <p className={styles.subtitle}>
-        Eternivity™ hosts services that handle personal and financial data. To keep everyone safe,
+        Eternivity hosts services that handle personal and financial data. To keep everyone safe,
         we expect all users to follow the guidelines below. Breaking these rules may result in
         account suspension or termination without notice.
       </p>
 
       <div className={styles.usageSection}>
-        <h3><span>✅</span> Acceptable Use</h3>
+        <h3>Acceptable use</h3>
         <p>You may use our services to:</p>
         <ul>
           <li>Manage your personal finances, expenses, and budgets through our tools.</li>
@@ -23,7 +23,7 @@ export default function SafeUsage() {
       </div>
 
       <div className={`${styles.usageSection} ${styles.warning}`}>
-        <h3><span>🚫</span> Prohibited Activities</h3>
+        <h3>Prohibited activities</h3>
         <p>The following actions are strictly forbidden. You must <strong>not</strong>:</p>
         <ul>
           <li>Use our services for any illegal activity, including money laundering, fraud, or tax evasion.</li>
@@ -40,7 +40,7 @@ export default function SafeUsage() {
       </div>
 
       <div className={styles.usageSection}>
-        <h3><span>💰</span> Financial Data Responsibility</h3>
+        <h3>Financial data responsibility</h3>
         <p>Because our services may involve sensitive financial information:</p>
         <ul>
           <li>You are solely responsible for the accuracy of the financial data you enter.</li>
@@ -52,7 +52,7 @@ export default function SafeUsage() {
       </div>
 
       <div className={`${styles.usageSection} ${styles.tip}`}>
-        <h3><span>🛡️</span> Keeping Your Account Safe</h3>
+        <h3>Keeping your account safe</h3>
         <p>We strongly recommend the following steps to protect yourself:</p>
         <ol>
           <li><strong>Enable two-factor authentication (MFA)</strong> in your profile settings. This adds a second layer of security using Google Authenticator.</li>
@@ -65,7 +65,7 @@ export default function SafeUsage() {
       </div>
 
       <div className={styles.usageSection}>
-        <h3><span>⚠️</span> Fair Usage Limits</h3>
+        <h3>Fair usage limits</h3>
         <p>To keep our services running smoothly for everyone:</p>
         <ul>
           <li>Do not make an excessive number of API requests in a short time. We may apply rate limiting to protect our infrastructure.</li>
@@ -75,7 +75,7 @@ export default function SafeUsage() {
       </div>
 
       <div className={styles.usageSection}>
-        <h3><span>🔒</span> What We Do on Our End</h3>
+        <h3>What we do on our end</h3>
         <p>We take the following measures to protect your account and data:</p>
         <ul>
           <li>All data is transmitted over encrypted HTTPS connections.</li>
@@ -87,7 +87,7 @@ export default function SafeUsage() {
       </div>
 
       <div className={`${styles.usageSection} ${styles.warning}`}>
-        <h3><span>⛔</span> Consequences of Violations</h3>
+        <h3>Consequences of violations</h3>
         <p>If you violate this policy, we may take one or more of the following actions:</p>
         <ul>
           <li><strong>Warning</strong> — for minor or first-time violations, we may issue a warning via email.</li>
@@ -103,9 +103,9 @@ export default function SafeUsage() {
       </div>
 
       <div className={styles.usageSection}>
-        <h3><span>🤷</span> Limitation of Liability</h3>
+        <h3>Limitation of liability</h3>
         <p>
-          Eternivity™ services are provided <strong>"as is"</strong> without warranties of any kind. While we do
+          Eternivity services are provided <strong>"as is"</strong> without warranties of any kind. While we do
           our best to keep things secure and running, we cannot guarantee uninterrupted service or
           complete protection against all threats. Specifically:
         </p>
@@ -118,7 +118,7 @@ export default function SafeUsage() {
       </div>
 
       <div className={styles.usageSection}>
-        <h3><span>📬</span> Reporting Issues</h3>
+        <h3>Reporting issues</h3>
         <p>If you notice anything wrong — a security issue, suspicious activity on your account, or someone misusing our platform — please let us know right away:</p>
         <ul>
           <li><strong>Security issues:</strong> <a href="mailto:security@eternivity.com">security@eternivity.com</a></li>
@@ -129,7 +129,7 @@ export default function SafeUsage() {
       </div>
 
       <p className={styles.contactNote}>
-        By using Eternivity™ services, you agree to follow this Safe Usage Policy.<br />
+        By using Eternivity services, you agree to follow this Safe Usage Policy.<br />
         If you have questions, contact us at{' '}
         <a href="mailto:contact@eternivity.com">contact@eternivity.com</a>
       </p>

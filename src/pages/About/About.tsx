@@ -1,41 +1,35 @@
 import React from 'react'
+import { Box, Gauge, Lock, Server } from 'lucide-react'
 import styles from './About.module.css'
+
+const points = [
+  { icon: Box, title: 'One job each', text: 'Every app is small and does a single thing, so it stays quick to learn and quick to load' },
+  { icon: Lock, title: 'Your data stays yours', text: 'Sign-in uses secure, HttpOnly cookies, and Password Vault encrypts passwords in your browser' },
+  { icon: Gauge, title: 'Light pages', text: 'No heavy frameworks on the page and no trackers, so screens open fast on a phone' },
+  { icon: Server, title: 'Its own address', text: 'Each app runs on its own subdomain of eternivity.com and shares one account' },
+]
 
 export default function About() {
   return (
     <section className={`page container ${styles.about}`}>
-      <h2>About Eternivity<span className="tm">TM</span></h2>
-      <p>
-        Eternivity™ is a lightweight platform for delivering single-purpose web services on dedicated subdomains.
-        Each tool is independent, easy to host, and focused on doing one thing exceptionally well.
+      <h1>About Eternivity</h1>
+      <p className={styles.lead}>
+        Eternivity is a small set of web apps, each on its own subdomain and each focused on one job. One account
+        signs you in to all of them.
       </p>
-      <p>
-        Our goal is to provide reliable, efficient services while maintaining user privacy. We strive to
-        keep pages fast, accessible, and user-friendly. This landing site links to each service, providing
-        a unified experience across all our offerings.
+      <p className={styles.lead}>
+        This site is the front door. It links to every app and holds your account, so you can manage your profile,
+        password and two-step sign-in in one place.
       </p>
-      
+
       <div className={styles['feature-list']}>
-        <div className={styles['feature-item']}>
-          <span>🚀</span>
-          <h4>Lightning Fast</h4>
-          <p>Optimized performance with minimal load times across all services.</p>
-        </div>
-        <div className={styles['feature-item']}>
-          <span>🔒</span>
-          <h4>Privacy First</h4>
-          <p>Your data stays yours. We prioritize security and privacy.</p>
-        </div>
-        <div className={styles['feature-item']}>
-          <span>🎯</span>
-          <h4>Purpose Built</h4>
-          <p>Each service does one thing and does it exceptionally well.</p>
-        </div>
-        <div className={styles['feature-item']}>
-          <span>🌐</span>
-          <h4>Always Available</h4>
-          <p>Reliable uptime with services hosted on dedicated subdomains.</p>
-        </div>
+        {points.map((p) => (
+          <div key={p.title} className={styles['feature-item']}>
+            <p.icon size={18} strokeWidth={1.5} />
+            <h4>{p.title}</h4>
+            <p>{p.text}</p>
+          </div>
+        ))}
       </div>
     </section>
   )

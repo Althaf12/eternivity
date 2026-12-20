@@ -55,8 +55,8 @@ export default function Login() {
   if (isAuthLoading) {
     return (
       <section className={styles['auth-page']}>
-        <div className={styles['auth-card']} style={{ textAlign: 'center', padding: '60px 40px', color: 'var(--muted)' }}>
-          Loading...
+        <div className={styles['auth-card']} style={{ textAlign: 'center', color: 'var(--text-3)' }}>
+          Loading…
         </div>
       </section>
     );
@@ -68,8 +68,8 @@ export default function Login() {
       // useEffect handles the external redirect; show a brief status
       return (
         <section className={styles['auth-page']}>
-          <div className={styles['auth-card']} style={{ textAlign: 'center', padding: '60px 40px', color: 'var(--muted)' }}>
-            Redirecting...
+          <div className={styles['auth-card']} style={{ textAlign: 'center', color: 'var(--text-3)' }}>
+            Redirecting…
           </div>
         </section>
       );
@@ -178,7 +178,7 @@ export default function Login() {
       <section className={styles['auth-page']}>
         <div className={styles['auth-card']}>
           <div className={styles['auth-header']}>
-            <h2>Reset Password</h2>
+            <h2>Reset password</h2>
             <p>
               {forgotPasswordSuccess
                 ? 'Check your email for reset instructions'
@@ -203,7 +203,7 @@ export default function Login() {
               {error && <div className={styles['error-message']}>{error}</div>}
 
               <div className={styles['form-group']}>
-                <label htmlFor="forgotEmail">Email Address</label>
+                <label htmlFor="forgotEmail">Email address</label>
                 <input
                   type="email"
                   id="forgotEmail"
@@ -216,7 +216,7 @@ export default function Login() {
               </div>
 
               <button type="submit" className={styles['submit-btn']} disabled={isLoading}>
-                {isLoading ? 'Sending...' : 'Send Reset Link'}
+                {isLoading ? 'Sending…' : 'Send reset link'}
               </button>
             </form>
           )}
@@ -227,9 +227,9 @@ export default function Login() {
               <button
                 type="button"
                 onClick={handleBackToLogin}
-                style={{ background: 'none', border: 'none', color: 'var(--accent)', fontWeight: 600, cursor: 'pointer', fontSize: '0.9rem', marginLeft: 4 }}
+                
               >
-                Sign In
+                Sign in
               </button>
             </div>
           )}
@@ -242,15 +242,15 @@ export default function Login() {
     <section className={styles['auth-page']}>
       <div className={styles['auth-card']}>
         <div className={styles['auth-header']}>
-          <h2>Welcome Back</h2>
-          <p>Sign in to access your services</p>
+          <h2>Sign in</h2>
+          <p>One account for every Eternivity app</p>
         </div>
 
         <form className={styles.form} onSubmit={handleSubmit}>
           {error && <div className={styles['error-message']}>{error}</div>}
 
           <div className={styles['form-group']}>
-            <label htmlFor="identifier">Username or Email</label>
+            <label htmlFor="identifier">Username or email</label>
             <input
               type="text"
               id="identifier"
@@ -283,7 +283,7 @@ export default function Login() {
           </div>
 
           <button type="submit" className={styles['submit-btn']} disabled={isLoading || isGoogleLoading}>
-            {isLoading ? 'Signing in...' : 'Sign In'}
+            {isLoading ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
 
@@ -291,7 +291,7 @@ export default function Login() {
         {config.google.clientId && (
           <>
             <div className={styles.divider}>
-              <span>OR</span>
+              <span>or</span>
             </div>
 
             <div className={styles['google-signin']}>
@@ -299,14 +299,14 @@ export default function Login() {
                 onSuccess={handleGoogleSuccess}
                 onError={handleGoogleError}
                 useOneTap
-                theme="outline"
+                theme="filled_black"
                 size="large"
                 text="signin_with"
                 shape="rectangular"
                 width="100%"
               />
               {isGoogleLoading && (
-                <p className={styles['google-loading']}>Signing in with Google...</p>
+                <p className={styles['google-loading']}>Signing in with Google…</p>
               )}
             </div>
           </>
@@ -314,7 +314,7 @@ export default function Login() {
 
         <div className={styles['switch-mode']}>
           <span>Don't have an account?</span>
-          <Link to="/register">Sign Up</Link>
+          <Link to="/register">Create account</Link>
         </div>
       </div>
     </section>

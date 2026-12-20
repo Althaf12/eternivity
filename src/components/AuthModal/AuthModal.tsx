@@ -163,7 +163,7 @@ export default function AuthModal() {
         {showForgotPassword ? (
           <>
             <div className={styles['modal-header']}>
-              <h2>Reset Password</h2>
+              <h2>Reset password</h2>
               <p>
                 {forgotPasswordSuccess
                   ? 'Check your email for reset instructions'
@@ -188,7 +188,7 @@ export default function AuthModal() {
                 {error && <div className={styles['error-message']}>{error}</div>}
 
                 <div className={styles['form-group']}>
-                  <label htmlFor="forgotEmail">Email Address</label>
+                  <label htmlFor="forgotEmail">Email address</label>
                   <input
                     type="email"
                     id="forgotEmail"
@@ -201,7 +201,7 @@ export default function AuthModal() {
                 </div>
 
                 <button type="submit" className={styles['submit-btn']} disabled={isLoading}>
-                  {isLoading ? 'Sending...' : 'Send Reset Link'}
+                  {isLoading ? 'Sending…' : 'Send reset link'}
                 </button>
               </form>
             )}
@@ -218,11 +218,11 @@ export default function AuthModal() {
         ) : (
           <>
             <div className={styles['modal-header']}>
-              <h2>{authModalMode === 'login' ? 'Welcome Back' : 'Create Account'}</h2>
+              <h2>{authModalMode === 'login' ? 'Sign in' : 'Create account'}</h2>
               <p>
                 {authModalMode === 'login'
-                  ? 'Sign in to access your services'
-                  : 'Join Eternivity™ today'}
+                  ? 'One account for every Eternivity app'
+                  : 'One account for every Eternivity app'}
               </p>
             </div>
 
@@ -231,7 +231,7 @@ export default function AuthModal() {
 
               <div className={styles['form-group']}>
                 <label htmlFor="username">
-                  {authModalMode === 'login' ? 'Username or Email' : 'Username'}
+                  {authModalMode === 'login' ? 'Username or email' : 'Username'}
                 </label>
                 <input
                   type="text"
@@ -301,7 +301,7 @@ export default function AuthModal() {
 
           {authModalMode === 'register' && (
             <div className={styles['form-group']}>
-              <label htmlFor="confirmPassword">Confirm Password</label>
+              <label htmlFor="confirmPassword">Confirm password</label>
               <input
                 type="password"
                 id="confirmPassword"
@@ -316,10 +316,10 @@ export default function AuthModal() {
 
           <button type="submit" className={styles['submit-btn']} disabled={isLoading || isGoogleLoading}>
             {isLoading
-              ? 'Please wait...'
+              ? 'Please wait…'
               : authModalMode === 'login'
-              ? 'Sign In'
-              : 'Create Account'}
+              ? 'Sign in'
+              : 'Create account'}
           </button>
         </form>
 
@@ -327,7 +327,7 @@ export default function AuthModal() {
         {config.google.clientId && (
           <>
             <div className={styles['divider']}>
-              <span>OR</span>
+              <span>or</span>
             </div>
             
             <div className={styles['google-signin']}>
@@ -335,14 +335,14 @@ export default function AuthModal() {
                 onSuccess={handleGoogleSuccess}
                 onError={handleGoogleError}
                 useOneTap
-                theme="outline"
+                theme="filled_black"
                 size="large"
                 text={authModalMode === 'login' ? 'signin_with' : 'signup_with'}
                 shape="rectangular"
                 width="100%"
               />
               {isGoogleLoading && (
-                <p className={styles['google-loading']}>Signing in with Google...</p>
+                <p className={styles['google-loading']}>Signing in with Google…</p>
               )}
             </div>
           </>
@@ -353,7 +353,7 @@ export default function AuthModal() {
             {authModalMode === 'login' ? "Don't have an account?" : 'Already have an account?'}
           </span>
           <button type="button" onClick={switchMode}>
-            {authModalMode === 'login' ? 'Sign Up' : 'Sign In'}
+            {authModalMode === 'login' ? 'Create account' : 'Sign in'}
           </button>
         </div>
           </>

@@ -1,0 +1,41 @@
+import { KeyRound, Wallet, CircleDot, type LucideIcon } from 'lucide-react'
+import { config } from './index'
+
+export interface Service {
+  name: string
+  /** One short line, used in menus. */
+  summary: string
+  /** The address people see, without https. */
+  host: string
+  url: string
+  page: string
+  icon: LucideIcon
+  status?: string
+}
+
+export const services: Service[] = [
+  {
+    name: 'Expense Tracker',
+    summary: 'Income, spending and monthly plans',
+    host: 'expensetracker.eternivity.com',
+    url: config.services.expenseTracker,
+    page: '/services/expense-tracker',
+    icon: Wallet,
+  },
+  {
+    name: 'Password Vault',
+    summary: 'Passwords encrypted in your browser',
+    host: 'passwordvault.eternivity.com',
+    url: config.services.passwordVault,
+    page: '/services/password-vault',
+    icon: KeyRound,
+  },
+  {
+    name: 'Cricket Scorer',
+    summary: 'Ball-by-ball scoring and live links',
+    host: 'cricket.eternivity.com',
+    url: config.services.cricketScorer,
+    page: '/services/cricket-scorer',
+    icon: CircleDot,
+  },
+]

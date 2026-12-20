@@ -1,60 +1,71 @@
 import React from 'react'
-import styles from './PasswordVault.module.css'
+import { ArrowUpRight, Copy, History, Lock, LogIn, ShieldCheck, Trash2 } from 'lucide-react'
+import { config } from '../../config'
+import styles from '../ServicePage.module.css'
+
+const features = [
+  { icon: ShieldCheck, title: 'Encrypted in your browser', desc: 'Each password is encrypted with AES-256-GCM before it is sent. The server only stores the encrypted text' },
+  { icon: Lock, title: 'A master password only you know', desc: 'Your key is derived from it with Argon2id. We never receive the master password itself' },
+  { icon: Copy, title: 'Copy in one click', desc: 'Copy a password straight from the list without showing it on screen' },
+  { icon: Trash2, title: 'Trash', desc: 'Deleted entries wait in the trash, so a slip of the finger is easy to undo' },
+  { icon: History, title: 'Activity log', desc: 'See when entries were added, changed or removed' },
+  { icon: LogIn, title: 'One account', desc: 'Sign in with your Eternivity account, then unlock the vault with your master password' },
+]
+
+const entries = [
+  { site: 'github.com', user: 'alex.dev', dots: '••••••••••' },
+  { site: 'mail.google.com', user: 'alex@gmail.com', dots: '••••••••••••' },
+  { site: 'netbanking', user: 'Customer ID 4471', dots: '•••••••••' },
+]
 
 export default function PasswordVault() {
+  const url = config.services.passwordVault
   return (
-    <div className={styles.page}>
-      <div className={`container ${styles.inner}`}>
-        <div className={styles.iconWrapper}>
-          <span className={styles.icon}>🔐</span>
-        </div>
-
-        <h1 className={styles.title}>Password Vault</h1>
-
-        <p className={styles.subtitle}>
-          A secure, private place to store and manage all your passwords — coming soon to Eternivity.
-        </p>
-
-        <div className={styles.statusBadge}>
-          🚧 Under Development
-        </div>
-
-        <p className={styles.description}>
-          We're building something thoughtful here. Password Vault will let you store, organize, and retrieve
-          credentials across all your services — encrypted end-to-end, no third-party access, ever.
-        </p>
-
-        <div className={styles.previewGrid}>
-          <div className={styles.previewCard}>
-            <span>🔒</span>
-            <h4>End-to-End Encryption</h4>
-            <p>Your passwords are encrypted before they leave your device. Only you hold the key.</p>
-          </div>
-          <div className={styles.previewCard}>
-            <span>🗂️</span>
-            <h4>Organized &amp; Searchable</h4>
-            <p>Group passwords by category. Find what you need in seconds with instant search.</p>
-          </div>
-          <div className={styles.previewCard}>
-            <span>🔗</span>
-            <h4>SSO Integration</h4>
-            <p>Seamlessly linked to your Eternivity account — one secure login for everything.</p>
-          </div>
-          <div className={styles.previewCard}>
-            <span>📋</span>
-            <h4>One-Click Copy</h4>
-            <p>Copy any credential instantly. Auto-clears your clipboard after 30 seconds for safety.</p>
-          </div>
-        </div>
-
-        <div className={styles.updateNote}>
-          <span>📢</span>
-          <p>
-            This page will be updated once the service is live. Stay tuned — we'll announce when Password Vault
-            is ready for use.
+    <div className={`container ${styles.page}`}>
+      <section className={styles.hero}>
+        <div>
+          <span className={styles.host}>passwordvault.eternivity.com</span>
+          <h1>Your passwords, encrypted before they leave your browser</h1>
+          <p className={styles.lead}>
+            Password Vault keeps your logins in one place. Everything is encrypted on your device with a key from
+            your master password, so what reaches our server is unreadable without it.
           </p>
+          <div className={styles.actions}>
+            <a href={url} target="_blank" rel="noopener noreferrer" className="btn-primary">
+              Open Password Vault <ArrowUpRight size={16} strokeWidth={1.5} />
+            </a>
+          </div>
         </div>
-      </div>
+
+        <div className={styles.preview} aria-hidden="true">
+          <div className={styles.lockLine}><Lock size={16} strokeWidth={1.5} /> Vault locked</div>
+          <ul className={styles.rows}>
+            {entries.map((e) => (
+              <li key={e.site}>
+                <span className={styles.site}>{e.site}<small>{e.user}</small></span>
+                <span className={styles.dots}>{e.dots}</span>
+                <Copy size={16} strokeWidth={1.5} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className={styles.section}>
+        <header>
+          <h2>How it keeps passwords private</h2>
+          <p>If you forget the master password, nobody can recover the vault, including us. Choose one you will remember.</p>
+        </header>
+        <div className={styles.grid}>
+          {features.map((f) => (
+            <div key={f.title}>
+              <f.icon size={18} strokeWidth={1.5} />
+              <h4>{f.title}</h4>
+              <p>{f.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   )
 }

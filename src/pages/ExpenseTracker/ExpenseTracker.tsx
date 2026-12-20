@@ -1,279 +1,219 @@
 import React from 'react'
-import styles from './ExpenseTracker.module.css'
+import {
+  ArrowDownToLine, ArrowUpRight, Bell, CalendarCheck, CalendarClock, ChartColumn, ChartLine, ChartPie, Coins,
+  EyeOff, FileDown, FileUp, KeyRound, LayoutDashboard, List, ListChecks, LogIn, RefreshCw, Smartphone, SunMoon,
+  Table, Tags, Undo2, UserRound, Users,
+} from 'lucide-react'
+import { config } from '../../config'
+import styles from '../ServicePage.module.css'
 
 const features = [
-  {
-    icon: '🏠',
-    title: 'Smart Dashboard',
-    desc: 'Your financial snapshot at a glance — total balance, income, expenses, and upcoming bills, all on one screen with month-over-month trend indicators.',
-  },
-  {
-    icon: '📊',
-    title: 'Deep Analytics',
-    desc: 'Visualize your spending with pie charts, bar graphs, and trend lines. Break down expenses by category and compare months side-by-side.',
-  },
-  {
-    icon: '📅',
-    title: 'Planned Expenses',
-    desc: 'Set up recurring bills and track what\'s paid vs. pending each month. Drag-and-drop to prioritize, collapse by category, and reset with one click.',
-  },
-  {
-    icon: '💹',
-    title: 'Income Tracking',
-    desc: 'Log every income source with full CRUD support. View income by month, year, or custom date range. Export anytime in Excel or PDF.',
-  },
-  {
-    icon: '🔄',
-    title: 'Adjustments & Refunds',
-    desc: 'Track refunds, cashbacks, and reversals tied to specific expenses. Color-coded status badges make it easy to see what\'s pending or completed.',
-  },
-  {
-    icon: '📈',
-    title: 'Future Estimates',
-    desc: 'Plan ahead with expense, income, and credit card estimates for next month. Category subtotals help you budget before the month even starts.',
-  },
-  {
-    icon: '⬆️',
-    title: 'Import Bank Statements',
-    desc: 'Upload your HDFC bank statement PDF (password-protected supported) and let the app auto-import your expenses and income instantly.',
-  },
-  {
-    icon: '📤',
-    title: 'Flexible Exports',
-    desc: 'Export expenses or income as Excel or PDF. Choose a custom date range, download to device, or send directly to your email.',
-  },
+  { icon: LayoutDashboard, title: 'Dashboard', desc: 'Balance, income, spending and upcoming bills on one screen, each compared with last month' },
+  { icon: ChartPie, title: 'Analytics', desc: 'Spending by category, month against month, and the trend across any range you pick' },
+  { icon: CalendarCheck, title: 'Planned expenses', desc: 'Recurring bills with paid and pending for each month. Drag to reorder and reset in one click' },
+  { icon: ArrowDownToLine, title: 'Income', desc: 'Every source of income by month, by year or for a custom range, ready to export' },
+  { icon: Undo2, title: 'Adjustments and refunds', desc: 'Refunds, cashback and reversals linked to the expense they belong to' },
+  { icon: CalendarClock, title: 'Estimates', desc: 'Next month’s expenses, income and credit card bills, with subtotals by category' },
+  { icon: FileUp, title: 'Bank statement import', desc: 'Upload an HDFC statement PDF, even a password-protected one, and the entries come in for you' },
+  { icon: FileDown, title: 'Exports', desc: 'Expenses or income as Excel or PDF for any date range, downloaded or sent to your email' },
 ]
 
-const dashboardHighlights = [
-  { icon: '💰', label: 'Total Balance', desc: 'Real-time bank balance with month-over-month growth indicator' },
-  { icon: '📉', label: 'Net After Dues', desc: 'Balance minus all unpaid planned expenses — know your true available cash' },
-  { icon: '📥', label: 'Monthly Income', desc: 'All income sources summed for the current month with trend comparison' },
-  { icon: '🛒', label: 'Monthly Expenses', desc: 'Total spending this month with comparison against the previous period' },
+const kpis = [
+  { label: 'Total balance', desc: 'Your bank balance now, with the change since last month' },
+  { label: 'Net after dues', desc: 'Balance minus unpaid planned expenses: what you can actually spend' },
+  { label: 'Income this month', desc: 'Every source added up, compared with last month' },
+  { label: 'Spent this month', desc: 'Everything spent so far, compared with last month' },
 ]
 
-const analyticsOptions = [
-  { icon: '🍩', label: 'Expense by Category', desc: 'Donut chart breaking down where your money goes' },
-  { icon: '📊', label: 'Monthly Bar Chart', desc: 'Side-by-side comparison of income vs expenses per month' },
-  { icon: '📈', label: 'Trend Over Time', desc: 'Line chart tracking your financial trajectory across months' },
-  { icon: '📋', label: 'Month Summary Table', desc: 'Tabular breakdown with net balance, adjustment totals, and counts' },
+const extras = [
+  { icon: ListChecks, title: 'Planned expenses', desc: 'Bills grouped by category. Tick them off as you pay and watch the month fill up' },
+  { icon: Tags, title: 'Spend by category', desc: 'How much went to each category this month, as bars and a table you can filter' },
+  { icon: List, title: 'This month’s expenses', desc: 'The full list, sortable and filterable, 20 to a page, with any refunds shown on the entry' },
 ]
 
-const globalUxFeatures = [
-  { icon: '🔔', label: 'Live Notifications', desc: 'Toast alerts for every action — success, error, or in-progress' },
-  { icon: '🌗', label: 'Light / Dark Theme', desc: 'Toggle between themes anytime; your preference is saved to your profile' },
-  { icon: '🙈', label: 'Privacy Mode', desc: 'One click hides all monetary values across the entire app — great for public use' },
-  { icon: '👥', label: 'Guest Mode', desc: 'Explore the full app with demo data, no sign-up required. Your data is cleared when the tab closes' },
-  { icon: '📱', label: 'Fully Responsive', desc: 'Sidebar navigation and adaptive layout work seamlessly on any screen size' },
-  { icon: '💱', label: 'Multi-Currency', desc: 'Choose from 10 currencies — INR, USD, EUR, GBP, AUD, CAD, SGD, AED, JPY, CNY' },
+const analytics = [
+  { icon: ChartPie, title: 'By category', desc: 'Where the money goes' },
+  { icon: ChartColumn, title: 'Month by month', desc: 'Income against spending for each month' },
+  { icon: ChartLine, title: 'Trend', desc: 'How the months add up over time' },
+  { icon: Table, title: 'Monthly summary', desc: 'Net balance, adjustments and counts in a table' },
+]
+
+const signIn = [
+  { icon: KeyRound, title: 'Username and password', desc: 'Your Eternivity account, the same one as every other app' },
+  { icon: LogIn, title: 'Google', desc: 'Sign in with your Google account instead of a password' },
+  { icon: RefreshCw, title: 'Sessions that refresh', desc: 'Sessions renew in the background. If that fails you are sent to sign in, and nothing is lost' },
+  { icon: UserRound, title: 'Guest mode', desc: 'Try everything with demo data and no account. It is cleared when you close the tab' },
+]
+
+const details = [
+  { icon: Bell, title: 'Clear feedback', desc: 'A short message after every save, error or upload' },
+  { icon: SunMoon, title: 'Light and dark', desc: 'Your choice is saved to your profile' },
+  { icon: EyeOff, title: 'Privacy mode', desc: 'One click hides every amount, for when someone can see your screen' },
+  { icon: Users, title: 'Guest mode', desc: 'The whole app with demo data, no sign-up' },
+  { icon: Smartphone, title: 'Phone-ready', desc: 'Works the same on a phone, a tablet and a desktop' },
+  { icon: Coins, title: '10 currencies', desc: 'INR, USD, EUR, GBP, AUD, CAD, SGD, AED, JPY and CNY' },
+]
+
+const categories = [
+  { name: 'Rent', amount: '₹18,000', share: 100 },
+  { name: 'Groceries', amount: '₹6,420', share: 36 },
+  { name: 'Fuel', amount: '₹3,150', share: 18 },
+  { name: 'Eating out', amount: '₹2,380', share: 13 },
 ]
 
 export default function ExpenseTracker() {
+  const url = config.services.expenseTracker
   return (
-    <div className={styles.page}>
-      {/* Hero */}
+    <div className={`container ${styles.page}`}>
       <section className={styles.hero}>
-        <div className={`container ${styles.heroInner}`}>
-          <span className={styles.heroIcon}>💸</span>
-          <h1 className={styles.heroTitle}>Expense Tracker</h1>
-          <p className={styles.heroSubtitle}>
-            Take full control of your personal finances — track every rupee in and out, plan ahead,
-            analyze trends, and stay on top of your financial health without the complexity of traditional tools.
+        <div>
+          <span className={styles.host}>expensetracker.eternivity.com</span>
+          <h1>Know where every rupee went</h1>
+          <p className={styles.lead}>
+            Record income and spending, plan the month’s bills and see the trends, without the weight of a
+            spreadsheet.
           </p>
-          <div className={styles.heroBadges}>
-            <span className={styles.badge}>🔒 Secure SSO Login</span>
-            <span className={styles.badge}>👤 Guest Mode Available</span>
-            <span className={styles.badge}>📤 Excel &amp; PDF Exports</span>
-            <span className={styles.badge}>💱 10 Currencies</span>
+          <ul className={styles.facts}>
+            <li>One Eternivity sign-in</li>
+            <li>Guest mode</li>
+            <li>Excel and PDF exports</li>
+            <li>10 currencies</li>
+          </ul>
+          <div className={styles.actions}>
+            <a href={url} target="_blank" rel="noopener noreferrer" className="btn-primary">
+              Open Expense Tracker <ArrowUpRight size={16} strokeWidth={1.5} />
+            </a>
           </div>
-          <a
-            href="https://expensetracker.eternivity.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.heroCta}
-          >
-            Open Expense Tracker →
-          </a>
+        </div>
+
+        <div className={styles.preview} aria-hidden="true">
+          <div className={styles.previewLabel}>Total balance</div>
+          <div className={styles.figure}>₹55,253</div>
+          <div className={styles.delta}><b>+₹4,180</b> vs last month</div>
+          <div className={styles.split}>
+            <div><span className={styles.previewLabel}>Income</span><strong>₹62,000</strong></div>
+            <div><span className={styles.previewLabel}>Spent</span><strong>₹33,947</strong></div>
+          </div>
+          <div className={styles.previewLabel}>Spend by category</div>
+          <ul className={styles.bars}>
+            {categories.map((c) => (
+              <li key={c.name}>
+                <span>{c.name}</span>
+                <span>{c.amount}</span>
+                <span className={styles.bar}><i style={{ width: `${c.share}%` }} /></span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      {/* Dashboard KPIs */}
       <section className={styles.section}>
-        <div className="container">
-          <div className={styles.sectionHeader}>
-            <span className={styles.sectionIcon}>🏠</span>
-            <h2>Dashboard — Your Financial Hub</h2>
-            <p>
-              The dashboard is the first thing you see when you log in. It gives you a complete snapshot of
-              your current month without clicking anything extra. Four key metrics sit at the top so you
-              always know exactly where you stand.
-            </p>
-          </div>
-          <div className={styles.kpiGrid}>
-            {dashboardHighlights.map((kpi) => (
-              <div className={styles.kpiCard} key={kpi.label}>
-                <span className={styles.kpiIcon}>{kpi.icon}</span>
-                <h4>{kpi.label}</h4>
-                <p>{kpi.desc}</p>
+        <header>
+          <h2>The dashboard</h2>
+          <p>The first screen after you sign in. It shows the whole month without a single click.</p>
+        </header>
+        <div>
+          <div className={styles.grid}>
+            {kpis.map((k) => (
+              <div key={k.label}>
+                <h4>{k.label}</h4>
+                <p>{k.desc}</p>
               </div>
             ))}
           </div>
-          <div className={styles.dashboardExtras}>
-            <div className={styles.extraItem}>
-              <span>✅</span>
-              <div>
-                <strong>Planned Expense Tracker</strong>
-                <p>See all recurring bills grouped by category. Check them off as you pay, drag to reorder by priority, and watch the progress bar fill up across the month.</p>
-              </div>
-            </div>
-            <div className={styles.extraItem}>
-              <span>🏷️</span>
-              <div>
-                <strong>Spend by Category</strong>
-                <p>A visual bar chart + table showing exactly how much you've spent in each category this month. Filter by name or amount to zero in on what matters.</p>
-              </div>
-            </div>
-            <div className={styles.extraItem}>
-              <span>📋</span>
-              <div>
-                <strong>Current Month Expense List</strong>
-                <p>The full expense log for the month — sortable, filterable, paginated (20 per page), and showing any refunds or cashbacks applied to each entry.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Core Features Grid */}
-      <section className={`${styles.section} ${styles.altSection}`}>
-        <div className="container">
-          <div className={styles.sectionHeader}>
-            <span className={styles.sectionIcon}>⚡</span>
-            <h2>Everything You Need</h2>
-            <p>
-              From recording a coffee purchase to importing an entire month's bank statement — Expense Tracker
-              covers the full spectrum of personal finance management.
-            </p>
-          </div>
-          <div className={styles.featuresGrid}>
-            {features.map((f) => (
-              <div className={styles.featureCard} key={f.title}>
-                <span className={styles.featureIcon}>{f.icon}</span>
-                <h4>{f.title}</h4>
-                <p>{f.desc}</p>
-              </div>
+          <ul className={styles.list}>
+            {extras.map((e) => (
+              <li key={e.title}>
+                <e.icon size={18} strokeWidth={1.5} />
+                <div><strong>{e.title}</strong><p>{e.desc}</p></div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
-      {/* Analytics */}
       <section className={styles.section}>
-        <div className="container">
-          <div className={styles.sectionHeader}>
-            <span className={styles.sectionIcon}>📊</span>
-            <h2>Analytics That Actually Help</h2>
-            <p>
-              Stop guessing where your money went. The analytics page gives you interactive charts and clear
-              summaries across any time range you choose — this month, last quarter, the whole year, or a
-              completely custom range.
-            </p>
-          </div>
-          <div className={styles.analyticsGrid}>
-            {analyticsOptions.map((a) => (
-              <div className={styles.analyticsCard} key={a.label}>
-                <span>{a.icon}</span>
-                <div>
-                  <strong>{a.label}</strong>
-                  <p>{a.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className={styles.timeRangeRow}>
-            <span className={styles.timeChip}>This Month</span>
-            <span className={styles.timeChip}>Last Month</span>
-            <span className={styles.timeChip}>Last 3 Months</span>
-            <span className={styles.timeChip}>Last 6 Months</span>
-            <span className={styles.timeChip}>This Year</span>
-            <span className={styles.timeChipHighlight}>Custom Range</span>
-          </div>
+        <header>
+          <h2>Everything in one place</h2>
+          <p>From a single coffee to a whole month’s bank statement.</p>
+        </header>
+        <div className={styles.grid}>
+          {features.map((f) => (
+            <div key={f.title}>
+              <f.icon size={18} strokeWidth={1.5} />
+              <h4>{f.title}</h4>
+              <p>{f.desc}</p>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* Auth & Security */}
-      <section className={`${styles.section} ${styles.altSection}`}>
-        <div className="container">
-          <div className={styles.sectionHeader}>
-            <span className={styles.sectionIcon}>🔐</span>
-            <h2>Security-First Authentication</h2>
-            <p>
-              You don't need to worry about token management or session handling. Expense Tracker uses
-              Eternivity's central SSO so your session is always protected by secure HttpOnly cookies —
-              nothing sensitive is ever stored in the browser.
-            </p>
-          </div>
-          <div className={styles.authGrid}>
-            <div className={styles.authCard}>
-              <span>🔑</span>
-              <h4>Username &amp; Password</h4>
-              <p>Classic, familiar sign-in with your Eternivity account credentials.</p>
-            </div>
-            <div className={styles.authCard}>
-              <span>🔵</span>
-              <h4>Google Sign-In</h4>
-              <p>One-click OAuth login via your Google account — no extra password to remember.</p>
-            </div>
-            <div className={styles.authCard}>
-              <span>♻️</span>
-              <h4>Auto Session Refresh</h4>
-              <p>Sessions refresh silently in the background. If recovery fails, you're redirected to login — no data lost.</p>
-            </div>
-            <div className={styles.authCard}>
-              <span>👤</span>
-              <h4>Guest Mode</h4>
-              <p>Use the entire app with demo data, no account needed. Everything is wiped when the browser tab closes.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Global UX */}
       <section className={styles.section}>
-        <div className="container">
-          <div className={styles.sectionHeader}>
-            <span className={styles.sectionIcon}>✨</span>
-            <h2>Built for Real-World Use</h2>
-            <p>
-              Every UX detail has been thought through — from skeleton loaders while data fetches to a
-              single toggle that hides all your money values the moment someone peeks at your screen.
-            </p>
-          </div>
-          <div className={styles.uxGrid}>
-            {globalUxFeatures.map((u) => (
-              <div className={styles.uxCard} key={u.label}>
-                <span className={styles.uxIcon}>{u.icon}</span>
-                <h4>{u.label}</h4>
-                <p>{u.desc}</p>
+        <header>
+          <h2>Analytics</h2>
+          <p>Charts and summaries for any range: this month, last quarter, the year or dates you choose.</p>
+        </header>
+        <div>
+          <div className={styles.grid}>
+            {analytics.map((a) => (
+              <div key={a.title}>
+                <a.icon size={18} strokeWidth={1.5} />
+                <h4>{a.title}</h4>
+                <p>{a.desc}</p>
               </div>
+            ))}
+          </div>
+          <div className={styles.chips}>
+            {['This month', 'Last month', 'Last 3 months', 'Last 6 months', 'This year', 'Custom range'].map((r) => (
+              <span key={r}>{r}</span>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className={styles.ctaSection}>
-        <div className={`container ${styles.ctaInner}`}>
-          <h2>Ready to take control of your finances?</h2>
-          <p>No spreadsheets. No clutter. Just clean, focused expense tracking.</p>
-          <a
-            href="https://expensetracker.eternivity.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.ctaBtn}
-          >
-            Get Started Free →
-          </a>
+      <section className={styles.section}>
+        <header>
+          <h2>Signing in</h2>
+          <p>
+            Expense Tracker uses your Eternivity account. Sessions live in secure HttpOnly cookies that page scripts
+            cannot read.
+          </p>
+        </header>
+        <div className={styles.grid}>
+          {signIn.map((s) => (
+            <div key={s.title}>
+              <s.icon size={18} strokeWidth={1.5} />
+              <h4>{s.title}</h4>
+              <p>{s.desc}</p>
+            </div>
+          ))}
         </div>
+      </section>
+
+      <section className={styles.section}>
+        <header>
+          <h2>Small things that help</h2>
+          <p>Loading placeholders, saved preferences, and one switch that hides every amount.</p>
+        </header>
+        <div className={`${styles.grid} ${styles.three}`}>
+          {details.map((d) => (
+            <div key={d.title}>
+              <d.icon size={18} strokeWidth={1.5} />
+              <h4>{d.title}</h4>
+              <p>{d.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className={styles.cta}>
+        <div>
+          <h2>Start with this month</h2>
+          <p>Free with your Eternivity account, or try it as a guest</p>
+        </div>
+        <a href={url} target="_blank" rel="noopener noreferrer" className="btn-primary">
+          Open Expense Tracker <ArrowUpRight size={16} strokeWidth={1.5} />
+        </a>
       </section>
     </div>
   )

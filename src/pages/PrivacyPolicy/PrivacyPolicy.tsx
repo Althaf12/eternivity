@@ -4,20 +4,20 @@ import styles from './PrivacyPolicy.module.css'
 export default function PrivacyPolicy() {
   return (
     <section className={`page container ${styles.policy}`}>
-      <h2>Privacy Policy</h2>
+      <h1>Privacy policy</h1>
       <p className={styles.lastUpdated}>Last updated: February 15, 2026</p>
 
       <div className={`${styles.policySection} ${styles.highlight}`}>
-        <h3><span>📋</span> Overview</h3>
+        <h3>Overview</h3>
         <p>
-          Eternivity™ provides web-based services that may handle personal, financial, and other
+          Eternivity provides web-based services that may handle personal, financial, and other
           sensitive information. This policy explains what data we collect, how we use it, and
           what rights you have. We keep things simple and transparent — no fine print tricks.
         </p>
       </div>
 
       <div className={styles.policySection}>
-        <h3><span>📦</span> What We Collect</h3>
+        <h3>What we collect</h3>
         <p>We only collect data that is necessary to provide our services. This may include:</p>
         <ul>
           <li><strong>Account information</strong> — your username, email address, and encrypted password.</li>
@@ -30,7 +30,7 @@ export default function PrivacyPolicy() {
       </div>
 
       <div className={styles.policySection}>
-        <h3><span>🔐</span> How We Protect Your Data</h3>
+        <h3>How we protect your data</h3>
         <ul>
           <li>Passwords are hashed using strong, industry-standard algorithms. We never store them in plain text.</li>
           <li>All connections use HTTPS/TLS encryption in transit.</li>
@@ -42,7 +42,7 @@ export default function PrivacyPolicy() {
       </div>
 
       <div className={styles.policySection}>
-        <h3><span>🎯</span> How We Use Your Data</h3>
+        <h3>How we use your data</h3>
         <p>Your data is used strictly to:</p>
         <ul>
           <li>Provide, run, and improve the services you signed up for.</li>
@@ -55,7 +55,7 @@ export default function PrivacyPolicy() {
       </div>
 
       <div className={styles.policySection}>
-        <h3><span>🍪</span> Cookies</h3>
+        <h3>Cookies</h3>
         <p>
           We use essential cookies to keep you signed in and to maintain your session. These are
           strictly functional — we do not use tracking cookies or third-party advertising cookies.
@@ -67,7 +67,7 @@ export default function PrivacyPolicy() {
       </div>
 
       <div className={styles.policySection}>
-        <h3><span>🤝</span> Third-Party Services</h3>
+        <h3>Third-party services</h3>
         <p>We may use the following third-party services:</p>
         <ul>
           <li><strong>Google OAuth</strong> — for optional Sign-In with Google. We receive only your basic profile info (name, email) and do not access your Google data beyond that.</li>
@@ -77,7 +77,7 @@ export default function PrivacyPolicy() {
       </div>
 
       <div className={styles.policySection}>
-        <h3><span>⏳</span> Data Retention</h3>
+        <h3>Data retention</h3>
         <ul>
           <li>Your account data is kept for as long as your account is active.</li>
           <li>If you delete your account, we will remove your personal data within 30 days, except where we are legally required to keep it.</li>
@@ -87,7 +87,7 @@ export default function PrivacyPolicy() {
       </div>
 
       <div className={styles.policySection}>
-        <h3><span>⚖️</span> Your Rights</h3>
+        <h3>Your rights</h3>
         <p>You have the right to:</p>
         <ul>
           <li><strong>Access</strong> — request a copy of the personal data we hold about you.</li>
@@ -100,7 +100,7 @@ export default function PrivacyPolicy() {
       </div>
 
       <div className={styles.policySection}>
-        <h3><span>🚨</span> Data Breaches</h3>
+        <h3>Data breaches</h3>
         <p>
           In the unlikely event of a data breach that affects your personal information, we will:
         </p>
@@ -119,7 +119,7 @@ export default function PrivacyPolicy() {
       </div>
 
       <div className={styles.policySection}>
-        <h3><span>👶</span> Children's Privacy</h3>
+        <h3>Children's privacy</h3>
         <p>
           Our services are not intended for users under the age of 16. We do not knowingly collect
           data from children. If we discover that a child has created an account, we will delete it
@@ -128,7 +128,7 @@ export default function PrivacyPolicy() {
       </div>
 
       <div className={styles.policySection}>
-        <h3><span>📝</span> Changes to This Policy</h3>
+        <h3>Changes to this policy</h3>
         <p>
           We may update this privacy policy from time to time. When we make significant changes,
           we will notify you through a banner on our site or via email. Continued use of our

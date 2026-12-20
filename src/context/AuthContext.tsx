@@ -67,8 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setShowConfetti(true);
         addToast({
           type: 'success',
-          title: `Welcome back, ${userData.username}!`,
-          message: 'You have successfully logged in',
+          title: `Signed in as ${userData.username}`,
         });
         setTimeout(() => setShowConfetti(false), 3000);
         
@@ -114,8 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setShowConfetti(true);
     addToast({
       type: 'success',
-      title: `Welcome back, ${userData.username}!`,
-      message: 'You have successfully logged in',
+      title: `Signed in as ${userData.username}`,
     });
     setTimeout(() => setShowConfetti(false), 3000);
   };
@@ -131,8 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setShowConfetti(true);
     addToast({
       type: 'success',
-      title: `Welcome back, ${userData.username}!`,
-      message: 'You have successfully logged in',
+      title: `Signed in as ${userData.username}`,
     });
     setTimeout(() => setShowConfetti(false), 3000);
   };
@@ -149,8 +146,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setShowConfetti(true);
     addToast({
       type: 'success',
-      title: `Welcome to Eternivity, ${userData.username}!`,
-      message: 'Your account has been created successfully',
+      title: 'Account created',
+      message: `Signed in as ${userData.username}`,
     });
     setTimeout(() => setShowConfetti(false), 3000);
   };
@@ -173,8 +170,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setShowConfetti(true);
     addToast({
       type: 'success',
-      title: `Welcome, ${userData.username}!`,
-      message: 'Signed in with Google successfully',
+      title: `Signed in as ${userData.username}`,
+      message: 'Signed in with Google',
     });
     setTimeout(() => setShowConfetti(false), 3000);
   };
@@ -183,7 +180,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    * Logout via SSO - clears cookies
    */
   const logout = async () => {
-    const username = user?.username;
     
     await authService.logout();
     setUser(null);
@@ -191,8 +187,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Show logout notification
     addToast({
       type: 'info',
-      title: 'Logged out successfully',
-      message: username ? `Goodbye, ${username}! See you soon` : 'You have been logged out',
+      title: 'Signed out',
     });
   };
 

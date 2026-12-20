@@ -1,157 +1,138 @@
 import React, { useState, useRef, useEffect } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { ChevronDown, LogOut, Menu, User, X } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { services } from '../../config/services'
+import { LogoMark } from '../Logo/Logo'
 import styles from './Header.module.css'
-import headerLogo from '../../logo/logo.webp'
 
 export default function Header() {
-  const { isAuthenticated, user, logout } = useAuth();
-  const location = useLocation();
-  const [showDropdown, setShowDropdown] = useState(false);
-  const [showServices, setShowServices] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const servicesRef = useRef<HTMLDivElement>(null);
+  const { isAuthenticated, user, logout } = useAuth()
+  const location = useLocation()
+  const [showDropdown, setShowDropdown] = useState(false)
+  const [showServices, setShowServices] = useState(false)
+  const [showMenu, setShowMenu] = useState(false)
+  const dropdownRef = useRef<HTMLDivElement>(null)
+  const servicesRef = useRef<HTMLDivElement>(null)
 
-  // Close dropdown when clicking outside
+  // Close menus when clicking outside them
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setShowDropdown(false);
+        setShowDropdown(false)
       }
       if (servicesRef.current && !servicesRef.current.contains(event.target as Node)) {
-        setShowServices(false);
+        setShowServices(false)
       }
     }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
 
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  // A new page closes every menu
+  useEffect(() => {
+    setShowMenu(false)
+    setShowServices(false)
+    setShowDropdown(false)
+  }, [location.pathname])
 
   const handleLogout = () => {
-    setShowDropdown(false);
-    logout();
-  };
+    setShowDropdown(false)
+    logout()
+  }
 
-  const getInitials = (username: string) => {
-    return username.slice(0, 2).toUpperCase();
-  };
+  const initials = (username: string) => username.slice(0, 2).toUpperCase()
+  const from = encodeURIComponent(location.pathname)
 
   return (
-    <header className={styles['site-header']}>
-      <div className={styles['header-inner']}>
-        <Link to="/" className={styles['logo-link']} aria-label="Eternivity home">
-          <img src={headerLogo} alt="Eternivity logo" className={styles.logo} />
-          <span className={styles.brand}>
-            Eternivity<span className="tm">TM</span>
-          </span>
+    <header className={styles.header}>
+      <div className={styles.inner}>
+        <Link to="/" className={styles.brand} aria-label="Eternivity home">
+          <LogoMark />
+          <span>Eternivity</span>
         </Link>
-        
-        <nav>
-          <Link to="/">Home</Link>
-          <Link to="/about">About</Link>
-          <Link to="/contact">Contact</Link>
-          <div className={styles['services-nav']} ref={servicesRef}>
+
+        <nav className={`${styles.nav} ${showMenu ? styles.navOpen : ''}`} aria-label="Main">
+          <NavLink to="/" end className={({ isActive }) => (isActive ? styles.active : '')}>Home</NavLink>
+          <NavLink to="/about" className={({ isActive }) => (isActive ? styles.active : '')}>About</NavLink>
+          <NavLink to="/contact" className={({ isActive }) => (isActive ? styles.active : '')}>Contact</NavLink>
+          <div className={styles.services} ref={servicesRef}>
             <button
-              className={styles['services-btn']}
+              className={styles.servicesBtn}
               onClick={() => setShowServices(!showServices)}
               aria-expanded={showServices}
               aria-haspopup="true"
             >
-              Services <span className={`${styles['services-caret']} ${showServices ? styles['caret-open'] : ''}`}>▾</span>
+              Services
+              <ChevronDown size={16} strokeWidth={1.5} className={showServices ? styles.caretOpen : ''} />
             </button>
             {showServices && (
-              <div className={styles['services-dropdown']}>
-                <Link
-                  to="/services/expense-tracker"
-                  className={styles['services-item']}
-                  onClick={() => setShowServices(false)}
-                >
-                  <span>💸</span>
-                  <div>
-                    <strong>Expense Tracker</strong>
-                    <small>Personal finance management</small>
-                  </div>
-                </Link>
-                <Link
-                  to="/services/password-vault"
-                  className={styles['services-item']}
-                  onClick={() => setShowServices(false)}
-                >
-                  <span>🔐</span>
-                  <div>
-                    <strong>Password Vault</strong>
-                    <small>Coming soon</small>
-                  </div>
-                </Link>
-                <Link
-                  to="/services/cricket-scorer"
-                  className={styles['services-item']}
-                  onClick={() => setShowServices(false)}
-                >
-                  <span>🏏</span>
-                  <div>
-                    <strong>Cricket Scorer</strong>
-                    <small>Ball-by-ball scoring and live links</small>
-                  </div>
-                </Link>
+              <div className={styles.menu}>
+                {services.map((s) => (
+                  <Link key={s.page} to={s.page} className={styles.serviceItem} onClick={() => setShowServices(false)}>
+                    <s.icon size={18} strokeWidth={1.5} />
+                    <span>
+                      <strong>{s.name}</strong>
+                      <small>{s.host}</small>
+                    </span>
+                  </Link>
+                ))}
               </div>
             )}
           </div>
+          {!isAuthenticated && (
+            <>
+              <Link to={`/login?from=${from}`} className={styles.mobileOnly}>Sign in</Link>
+              <Link to={`/register?from=${from}`} className={styles.mobileOnly}>Create account</Link>
+            </>
+          )}
         </nav>
 
-        {!isAuthenticated ? (
-          <div className={styles['auth-section']}>
-            <Link 
-              to={`/login?from=${encodeURIComponent(location.pathname)}`}
-              className={`${styles['auth-btn']} ${styles['login-btn']}`}
-            >
-              Sign In
-            </Link>
-            <Link 
-              to={`/register?from=${encodeURIComponent(location.pathname)}`}
-              className={`${styles['auth-btn']} ${styles['register-btn']}`}
-            >
-              Get Started
-            </Link>
-          </div>
-        ) : (
-          <div className={styles['profile-section']} ref={dropdownRef}>
-            <button
-              className={styles['profile-btn']}
-              onClick={() => setShowDropdown(!showDropdown)}
-              aria-label="Profile menu"
-              aria-expanded={showDropdown}
-            >
-              {user?.profileImageUrl ? (
-                <img src={user.profileImageUrl} alt={`${user.username} profile`} className={styles['profile-img']} />
-              ) : (
-                user ? getInitials(user.username) : '?'
-              )}
-            </button>
-            
-            {showDropdown && (
-              <div className={styles.dropdown}>
-                <div className={styles['dropdown-header']}>
-                  <p>{user?.username}</p>
-                  <span>{user?.email}</span>
+        <div className={styles.end}>
+          {!isAuthenticated ? (
+            <>
+              <Link to={`/login?from=${from}`} className={styles.signIn}>Sign in</Link>
+              <Link to={`/register?from=${from}`} className={styles.cta}>Create account</Link>
+            </>
+          ) : (
+            <div className={styles.profile} ref={dropdownRef}>
+              <button
+                className={styles.avatar}
+                onClick={() => setShowDropdown(!showDropdown)}
+                aria-label="Account menu"
+                aria-expanded={showDropdown}
+              >
+                {user?.profileImageUrl ? (
+                  <img src={user.profileImageUrl} alt="" />
+                ) : (
+                  user ? initials(user.username) : '?'
+                )}
+              </button>
+              {showDropdown && (
+                <div className={`${styles.menu} ${styles.accountMenu}`}>
+                  <div className={styles.who}>
+                    <strong>{user?.username}</strong>
+                    <small>{user?.email}</small>
+                  </div>
+                  <Link to="/profile" className={styles.menuItem} onClick={() => setShowDropdown(false)}>
+                    <User size={16} strokeWidth={1.5} /> Profile
+                  </Link>
+                  <button className={styles.menuItem} onClick={handleLogout}>
+                    <LogOut size={16} strokeWidth={1.5} /> Sign out
+                  </button>
                 </div>
-                <Link 
-                  to="/profile" 
-                  className={styles['dropdown-item']}
-                  onClick={() => setShowDropdown(false)}
-                >
-                  👤 Profile
-                </Link>
-                <button 
-                  className={`${styles['dropdown-item']} ${styles.logout}`}
-                  onClick={handleLogout}
-                >
-                  🚪 Logout
-                </button>
-              </div>
-            )}
-          </div>
-        )}
+              )}
+            </div>
+          )}
+          <button
+            className={styles.menuBtn}
+            onClick={() => setShowMenu(!showMenu)}
+            aria-label={showMenu ? 'Close menu' : 'Open menu'}
+            aria-expanded={showMenu}
+          >
+            {showMenu ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}
+          </button>
+        </div>
       </div>
     </header>
   )

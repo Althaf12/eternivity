@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Check } from 'lucide-react';
 import { authService } from '../../services/authService';
 import styles from './ResetPassword.module.css';
 
@@ -77,17 +78,16 @@ export default function ResetPassword() {
       <section className={`page container ${styles['reset-page']}`}>
         <div className={styles['reset-card']}>
           <div className={styles['card-header']}>
-            <span>⚠️</span>
-            <h2>Invalid Reset Link</h2>
+                        <h2>This link has expired</h2>
           </div>
           <p className={styles['error-text']}>
-            This password reset link is invalid or has expired. Please request a new password reset.
+            This password reset link is invalid or has expired. Request a new one from the sign-in page.
           </p>
           <button
             className={styles['submit-btn']}
             onClick={() => navigate('/')}
           >
-            Go to Homepage
+            Go to the home page
           </button>
         </div>
       </section>
@@ -98,19 +98,19 @@ export default function ResetPassword() {
     return (
       <section className={`page container ${styles['reset-page']}`}>
         <div className={styles['reset-card']}>
-          <div className={styles['success-icon']}>✓</div>
-          <h2>Password Reset Successful!</h2>
+          <div className={styles['success-icon']}><Check size={20} strokeWidth={1.5} /></div>
+          <h2>Password changed</h2>
           <p className={styles['success-text']}>
-            Your password has been successfully reset. You can now sign in with your new password.
+            You can now sign in with your new password.
           </p>
           <p className={styles['countdown-text']}>
-            Redirecting to homepage in <strong>{countdown}</strong> seconds...
+            Redirecting to homepage in <strong>{countdown}</strong> seconds
           </p>
           <button
             className={styles['submit-btn']}
             onClick={() => window.location.href = 'https://eternivity.com'}
           >
-            Go to Homepage Now
+            Go to the home page
           </button>
         </div>
       </section>
@@ -121,16 +121,15 @@ export default function ResetPassword() {
     <section className={`page container ${styles['reset-page']}`}>
       <div className={styles['reset-card']}>
         <div className={styles['card-header']}>
-          <span>🔐</span>
-          <h2>Reset Your Password</h2>
+                    <h2>Choose a new password</h2>
         </div>
-        <p className={styles['subtitle']}>Enter your new password below.</p>
+        <p className={styles['subtitle']}>Enter it twice to confirm</p>
 
         <form className={styles.form} onSubmit={handleSubmit}>
           {error && <div className={styles['error-message']}>{error}</div>}
 
           <div className={styles['form-group']}>
-            <label htmlFor="password">New Password</label>
+            <label htmlFor="password">New password</label>
             <input
               type="password"
               id="password"
@@ -161,7 +160,7 @@ export default function ResetPassword() {
           </div>
 
           <div className={styles['form-group']}>
-            <label htmlFor="confirmPassword">Confirm Password</label>
+            <label htmlFor="confirmPassword">Confirm password</label>
             <input
               type="password"
               id="confirmPassword"
@@ -174,7 +173,7 @@ export default function ResetPassword() {
           </div>
 
           <button type="submit" className={styles['submit-btn']} disabled={isLoading}>
-            {isLoading ? 'Resetting...' : 'Reset Password'}
+            {isLoading ? 'Saving…' : 'Save password'}
           </button>
         </form>
       </div>

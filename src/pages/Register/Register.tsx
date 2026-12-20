@@ -108,8 +108,8 @@ export default function Register() {
     <section className={styles['auth-page']}>
       <div className={styles['auth-card']}>
         <div className={styles['auth-header']}>
-          <h2>Create Account</h2>
-          <p>Join Eternivity™ today</p>
+          <h2>Create account</h2>
+          <p>One account for every Eternivity app</p>
         </div>
 
         <form className={styles.form} onSubmit={handleSubmit}>
@@ -173,7 +173,7 @@ export default function Register() {
           </div>
 
           <div className={styles['form-group']}>
-            <label htmlFor="confirmPassword">Confirm Password</label>
+            <label htmlFor="confirmPassword">Confirm password</label>
             <input
               type="password"
               id="confirmPassword"
@@ -186,7 +186,7 @@ export default function Register() {
           </div>
 
           <button type="submit" className={styles['submit-btn']} disabled={isLoading || isGoogleLoading}>
-            {isLoading ? 'Creating account...' : 'Create Account'}
+            {isLoading ? 'Creating account…' : 'Create account'}
           </button>
         </form>
 
@@ -194,7 +194,7 @@ export default function Register() {
         {config.google.clientId && (
           <>
             <div className={styles.divider}>
-              <span>OR</span>
+              <span>or</span>
             </div>
 
             <div className={styles['google-signin']}>
@@ -202,14 +202,14 @@ export default function Register() {
                 onSuccess={handleGoogleSuccess}
                 onError={handleGoogleError}
                 useOneTap
-                theme="outline"
+                theme="filled_black"
                 size="large"
                 text="signup_with"
                 shape="rectangular"
                 width="100%"
               />
               {isGoogleLoading && (
-                <p className={styles['google-loading']}>Signing in with Google...</p>
+                <p className={styles['google-loading']}>Signing in with Google…</p>
               )}
             </div>
           </>
@@ -217,7 +217,7 @@ export default function Register() {
 
         <div className={styles['switch-mode']}>
           <span>Already have an account?</span>
-          <Link to="/login">Sign In</Link>
+          <Link to="/login">Sign in</Link>
         </div>
       </div>
     </section>

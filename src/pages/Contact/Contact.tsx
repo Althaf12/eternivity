@@ -1,28 +1,24 @@
 import React from 'react'
+import { Mail } from 'lucide-react'
 import styles from './Contact.module.css'
 
 export default function Contact() {
   return (
     <section className={`page container ${styles.contact}`}>
-      <h2>Contact Us</h2>
-      <p>
-        Have questions about Eternivity™ or need help with our services? 
-        We're here to help and would love to hear from you.
+      <h1>Contact</h1>
+      <p className={styles.lead}>
+        Questions about Eternivity, your account or one of the apps? Write to us and we will get back to you.
       </p>
-      <p>
-        For support or service-specific inquiries, visit the relevant subdomain and use its contact method.
-      </p>
-      
-      <div className={styles['contact-card']}>
-        <div className={styles['contact-icon']}>✉️</div>
-        <div className={styles['contact-info']}>
-          <h4>Email Us</h4>
-          <p>
-            <a href="mailto:contact@eternivity.com">contact@eternivity.com</a>
-          </p>
-        </div>
-      </div>
-      
+
+      <a className={styles['contact-card']} href="mailto:contact@eternivity.com">
+        <span className={styles['contact-icon']}>
+          <Mail size={18} strokeWidth={1.5} />
+        </span>
+        <span className={styles['contact-info']}>
+          <strong>Email</strong>
+          <span>contact@eternivity.com</span>
+        </span>
+      </a>
     </section>
   )
 }

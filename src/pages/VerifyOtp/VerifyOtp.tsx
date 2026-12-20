@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useLocation, useNavigate, Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { ShieldCheck } from 'lucide-react';
 import { authService } from '../../services/authService';
 import styles from './VerifyOtp.module.css';
 
@@ -105,11 +106,11 @@ export default function VerifyOtp() {
   return (
     <section className={styles['otp-page']}>
       <div className={styles['otp-card']}>
-        <div className={styles['otp-icon']}>🔐</div>
+        <div className={styles['otp-icon']}><ShieldCheck size={20} strokeWidth={1.5} /></div>
 
         <div className={styles['otp-header']}>
-          <h2>Two-Factor Authentication</h2>
-          <p>Enter the 6-digit code from your Google Authenticator app</p>
+          <h2>Two-step sign-in</h2>
+          <p>Enter the 6-digit code from your authenticator app</p>
           {identifier && (
             <p className={styles['otp-identifier']}>Signing in as <strong>{identifier}</strong></p>
           )}
@@ -137,7 +138,7 @@ export default function VerifyOtp() {
           </div>
 
           <button type="submit" className={styles['submit-btn']} disabled={isLoading || otp.join('').length !== 6}>
-            {isLoading ? 'Verifying...' : 'Verify & Sign In'}
+            {isLoading ? 'Verifying…' : 'Verify and sign in'}
           </button>
         </form>
 
@@ -147,7 +148,7 @@ export default function VerifyOtp() {
             className={styles['back-link']}
             onClick={() => navigate('/login')}
           >
-            ← Back to Sign In
+            Back to sign in
           </button>
         </div>
       </div>
