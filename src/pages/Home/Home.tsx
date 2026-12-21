@@ -102,7 +102,7 @@ export default function Home() {
   return (
     <div className={styles.home}>
       <section className={`container ${styles.hero}`}>
-        <h1>Your money, passwords and cricket scores, under one sign-in</h1>
+        <h1>One account for a growing set of everyday apps</h1>
         <p className={styles.lead}>
           Eternivity is a small set of apps that each do one job. Each runs on its own address, and one account
           opens all of them.
