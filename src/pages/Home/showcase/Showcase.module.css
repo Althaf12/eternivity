@@ -1,0 +1,491 @@
+/* The hero showcase. --app is set to the shown app's colour; it is used only inside the window. */
+.showcase {
+  --app: var(--accent);
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--bg-deep);
+  border: 1px solid var(--hairline);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  position: relative;
+  flex: 1 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-3);
+  font: 500 14px/1 var(--font);
+  white-space: nowrap;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab[aria-selected='true'] {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.tab svg {
+  color: var(--app);
+}
+
+/* How long until the next app; its end moves the showcase on */
+.progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  background: var(--app);
+  transform-origin: left;
+  animation: progress 6s linear forwards;
+}
+
+@keyframes progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* The app window */
+.window {
+  position: relative;
+  padding: 0 24px 20px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: 0 30px 60px -20px rgba(2, 4, 12, 0.7);
+  font-variant-numeric: tabular-nums;
+  animation: swap 280ms var(--ease) both;
+}
+
+/* A thin line in the app's colour along the top edge says whose window this is */
+.window::before {
+  content: '';
+  position: absolute;
+  inset: -1px -1px auto;
+  height: 3px;
+  border-radius: 18px 18px 0 0;
+  background: var(--app);
+}
+
+@keyframes swap {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.windowBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.appMark {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--app);
+  color: var(--bg-deep);
+}
+
+.windowTitle {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.windowHost {
+  margin-left: auto;
+  font: 12px/1 var(--mono);
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hint {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+/* Shared preview pieces */
+.preview {
+  display: grid;
+  gap: 4px;
+  padding-top: 16px;
+  /* Same height for every app, so switching tabs does not move the page */
+  min-height: 316px;
+  align-content: start;
+}
+
+.previewHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.previewHead strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.list,
+.ledger {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+}
+
+.list li + li,
+.ledger li + li {
+  border-top: 1px solid var(--hairline);
+}
+
+.itemText {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.itemTitle {
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--fast) var(--ease);
+}
+
+.itemText small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.late {
+  color: var(--negative) !important;
+}
+
+.previewFoot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.previewFoot svg {
+  color: var(--app);
+}
+
+/* Task Reminder */
+.check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-3);
+  background: none;
+  color: transparent;
+  cursor: pointer;
+  transition: background-color var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease),
+    transform var(--fast) var(--ease);
+}
+
+.check:hover {
+  border-color: var(--app);
+}
+
+.check:active {
+  transform: scale(0.9);
+}
+
+.check[aria-pressed='true'] {
+  background: var(--app);
+  border-color: var(--app);
+  color: var(--bg-deep);
+}
+
+.isDone .itemTitle {
+  color: var(--text-3);
+  text-decoration: line-through;
+  text-decoration-color: var(--text-3);
+}
+
+/* Password Vault */
+.siteMark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--raised);
+  color: var(--text-2);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.masked {
+  letter-spacing: 0.12em;
+}
+
+.secret {
+  font-family: var(--mono);
+  color: var(--text) !important;
+}
+
+.iconButton {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: none;
+  color: var(--text-3);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease), border-color var(--fast) var(--ease);
+}
+
+.iconButton:hover {
+  color: var(--text);
+  border-color: var(--hairline-strong);
+}
+
+.iconButtonOn {
+  background: var(--app);
+  border-color: var(--app);
+  color: var(--bg-deep) !important;
+}
+
+/* Cricket Scorer */
+.liveDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--negative);
+}
+
+.scoreRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.team {
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+.score {
+  font: 600 48px/1 var(--display);
+  letter-spacing: -0.02em;
+}
+
+.chase {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 16px 0;
+  padding: 12px 0;
+  border-block: 1px solid var(--hairline);
+}
+
+.pair small {
+  display: block;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.pair strong {
+  font-weight: 500;
+  font-size: 15px;
+}
+
+.balls {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.balls span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--raised);
+  font: 500 12px/1 var(--mono);
+  animation: pop 240ms var(--ease) both;
+}
+
+.balls .ballBoundary {
+  background: var(--app);
+  color: var(--bg-deep);
+}
+
+.balls .ballOut {
+  background: var(--app-cricket-ball);
+  color: var(--bg-deep);
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* Expense Tracker */
+.balance {
+  margin: 4px 0 12px;
+  font: 600 44px/1.05 var(--display);
+  letter-spacing: -0.02em;
+}
+
+.ledger li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 40px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.ledger li > span:last-child {
+  font-family: var(--mono);
+  color: var(--text);
+}
+
+.ledger .plus {
+  color: var(--app) !important;
+}
+
+.enter {
+  animation: swap 280ms var(--ease) both;
+}
+
+/* The one button inside a preview */
+.action {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  margin-top: 12px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--app);
+  color: var(--bg-deep);
+  font: 600 14px/1 var(--font);
+  cursor: pointer;
+  transition: filter var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+
+.action:hover {
+  filter: brightness(1.08);
+}
+
+.action:active {
+  transform: scale(0.97);
+}
+
+@media (max-width: 600px) {
+  .tab {
+    flex: 0 0 auto;
+  }
+
+  .window {
+    padding: 0 16px 16px;
+  }
+
+  .windowHost {
+    display: none;
+  }
+
+  .score {
+    font-size: 40px;
+  }
+
+  .balance {
+    font-size: 36px;
+  }
+}

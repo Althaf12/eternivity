@@ -2,25 +2,45 @@
   padding-bottom: 96px;
 }
 
-/* Hero */
+/* Hero: words on the left, the live showcase on the right. .home raises specificity over .container */
 .home .hero {
-  padding-top: 96px;
-  padding-bottom: 64px;
-  max-width: 1120px;
-  animation: enter var(--enter) var(--ease) both;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 56px;
+  align-items: center;
+  padding-top: 80px;
+  padding-bottom: 88px;
+}
+
+.heroText {
+  animation: rise 520ms var(--ease) both;
+}
+
+.heroShowcase {
+  min-width: 0;
+  animation: rise 520ms var(--ease) 120ms both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .hero h1 {
   text-wrap: balance;
-  max-width: 880px;
-  font-size: 56px;
-  line-height: 1.06;
-  font-weight: 500;
-  letter-spacing: -0.025em;
+  font-size: 54px;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
 }
 
 .lead {
-  max-width: 560px;
+  max-width: 480px;
   margin-top: 20px;
   font-size: 18px;
   line-height: 1.55;
@@ -29,224 +49,120 @@
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   margin-top: 32px;
 }
 
 .signedIn {
   margin-top: 32px;
-  font-size: 14px;
-  color: var(--text-3);
-}
-
-/* Three plain facts */
-.home .facts {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-  padding-top: 32px;
-  padding-bottom: 64px;
-  background: linear-gradient(var(--hairline), var(--hairline)) no-repeat 24px 0 / calc(100% - 48px) 1px;
-}
-
-.fact {
-  display: flex;
-  gap: 12px;
-}
-
-.fact > svg {
-  flex: none;
-  margin-top: 2px;
-  color: var(--text-3);
-}
-
-.fact h4 {
   font-size: 15px;
-  font-weight: 500;
-}
-
-.fact p {
-  margin-top: 4px;
-  font-size: 14px;
   color: var(--text-2);
 }
 
-/* Apps */
-.services h2 {
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--text-2);
-  margin-bottom: 16px;
+/* App tiles */
+.apps h2 {
+  font-size: 28px;
+  margin-bottom: 24px;
 }
 
-.cards {
+.tiles {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
 
-.card {
+.tile {
+  position: relative;
   display: flex;
   flex-direction: column;
   padding: 20px;
+  border-radius: 16px;
   background: var(--surface);
   border: 1px solid var(--hairline);
-  border-radius: var(--r-card);
-  cursor: pointer;
   transition: border-color var(--fast) var(--ease), background-color var(--fast) var(--ease);
 }
 
-.card:hover {
-  border-color: var(--hairline-strong);
-  background: #131722;
+.tile:hover,
+.tile:focus-within {
+  border-color: color-mix(in srgb, var(--app) 55%, transparent);
+  background: var(--raised);
 }
 
-.cardHead {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.tileMark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--app) 16%, transparent);
+  color: var(--app);
 }
 
-.cardHead svg {
-  color: var(--text-3);
+.tile h3 {
+  margin-top: 16px;
+  font-size: 17px;
+  font-weight: 600;
 }
 
-.cardHead h3 {
-  font-size: 16px;
-  font-weight: 500;
+/* The whole tile opens the app's page; "Open" sits above it and goes to the app itself */
+.tileLink {
+  color: var(--text);
 }
 
-.status {
-  margin-left: auto;
-  font: 12px/16px var(--mono);
-  color: var(--text-3);
+.tileLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
 }
 
-.card > p {
+.tileLink:hover {
+  color: var(--text);
+}
+
+.tile p {
   margin-top: 8px;
-  min-height: 63px;
   font-size: 14px;
   color: var(--text-2);
 }
 
-/* The in-code preview of each app */
-.preview {
-  margin-top: 20px;
-  padding: 16px;
-  background: var(--bg-deep);
-  border: 1px solid var(--hairline);
-  border-radius: 8px;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  flex: 1;
-}
-
-.previewHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding-bottom: 12px;
-  margin-bottom: 4px;
-  border-bottom: 1px solid var(--hairline);
-  color: var(--text-3);
-}
-
-.previewHead strong {
-  font: 500 20px/1 var(--mono);
-  color: var(--text);
-  letter-spacing: -0.01em;
-}
-
-.previewHead span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.rows {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.rows li {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  height: 32px;
-  align-items: center;
-  color: var(--text-2);
-}
-
-.rows li + li {
-  border-top: 1px solid var(--hairline);
-}
-
-.rows li > span:last-child,
-.rows li > strong {
-  font-family: var(--mono);
-  color: var(--text);
-}
-
-.rows li > strong {
-  font-weight: 500;
-}
-
-.plus {
-  color: var(--positive) !important;
-}
-
-.late {
-  color: var(--negative, #e5484d) !important;
-}
-
-.dots {
-  letter-spacing: 0.08em;
-  color: var(--text-3) !important;
-}
-
-.previewFoot {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-  padding-top: 12px;
-  border-top: 1px solid var(--hairline);
-  color: var(--text-3);
-}
-
-/* Cricket: a touch of the scorer's own night-pitch green */
-.pitch .previewFoot {
-  color: var(--text-2);
-}
-
-.live {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--positive);
-  box-shadow: 0 0 0 3px rgba(76, 195, 138, 0.16);
-}
-
-.cardFoot {
+.tileFoot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 16px;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 20px;
 }
 
 .host {
+  margin-top: 2px;
   font: 12px/16px var(--mono);
   color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+
+.more {
+  font-size: 13px;
+  color: var(--text-3);
+  transition: color var(--fast) var(--ease);
+}
+
+.tile:hover .more {
+  color: var(--text-2);
 }
 
 .open {
+  position: relative;
+  z-index: 1;
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 4px;
   height: 32px;
   padding: 0 12px;
-  border-radius: var(--r-control);
+  border-radius: 8px;
   border: 1px solid var(--hairline-strong);
   color: var(--text);
   font-size: 14px;
@@ -256,55 +172,79 @@
 
 .open:hover {
   color: var(--text);
-  background: var(--raised);
+  border-color: var(--app);
 }
 
 .open svg {
+  color: var(--app);
+}
+
+/* One line about the shared account */
+.home .oneKey {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 64px;
+  padding-top: 32px;
+  /* A hairline as wide as the content, not the padded container */
+  background: linear-gradient(var(--hairline), var(--hairline)) no-repeat 24px 0 / calc(100% - 48px) 1px;
+}
+
+.oneKey svg {
+  flex: none;
+  margin-top: 2px;
   color: var(--accent);
 }
 
-.next {
-  margin-top: 24px;
-  font-size: 14px;
-  color: var(--text-3);
+.oneKey p {
+  max-width: 640px;
+  color: var(--text-2);
 }
 
-@media (max-width: 960px) {
-  .cards {
-    grid-template-columns: 1fr 1fr;
+.oneKey strong {
+  font-weight: 500;
+  color: var(--text);
+}
+
+@media (max-width: 1040px) {
+  .home .hero {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    padding-top: 56px;
+    padding-bottom: 64px;
+  }
+
+  .lead {
+    max-width: 560px;
+  }
+
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 600px) {
   .home .hero {
-    padding-top: 48px;
-    padding-bottom: 40px;
+    padding-top: 40px;
   }
 
   .hero h1 {
     font-size: 38px;
-    line-height: 1.1;
   }
 
   .lead {
     font-size: 16px;
   }
 
-  .actions {
-    flex-direction: column;
+  .actions > * {
+    flex: 1 1 100%;
   }
 
-  .home .facts,
-  .cards {
+  .tiles {
     grid-template-columns: 1fr;
   }
 
-  .home .facts {
-    gap: 20px;
-    padding-bottom: 48px;
-  }
-
-  .card > p {
-    min-height: 0;
+  .home .oneKey {
+    margin-top: 48px;
   }
 }

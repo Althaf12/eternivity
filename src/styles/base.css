@@ -1,21 +1,28 @@
 /*
  * Eternivity portal. Direction: the front door to a few personal tools that share one sign-in.
- * Calm, trustworthy, a little personal. Ink neutrals, one brass accent used sparingly.
+ * Night navy frame, brass for the few things you act on; each app brings its own colour into its preview.
  * Design pass by unslop (Damir Sokolovsky, @heydamir, CC BY 4.0).
  */
 :root {
   color-scheme: dark;
 
-  /* Ink ramp */
-  --bg-deep: #07080d;
-  --bg: #0b0d14;
-  --surface: #11141c;
-  --raised: #1a1e28;
-  --hairline: rgba(238, 240, 245, 0.08);
-  --hairline-strong: rgba(238, 240, 245, 0.14);
-  --text: #eef0f5;
-  --text-2: #a3a9b8;
-  --text-3: #7a8296;
+  /* Night navy ramp */
+  --bg-deep: #070b17;
+  --bg: #0b1020;
+  --surface: #121931;
+  --raised: #1a2342;
+  --hairline: rgba(226, 232, 255, 0.08);
+  --hairline-strong: rgba(226, 232, 255, 0.15);
+  --text: #eef1fa;
+  --text-2: #a7afc6;
+  --text-3: #7b84a0;
+
+  /* Each app's own colour, used only inside its preview and tile */
+  --app-tasks: #2bb3a0;
+  --app-vault: #5b8cff;
+  --app-cricket: #3fae5a;
+  --app-cricket-ball: #f2b33d;
+  --app-money: #4cc38a;
 
   /* One accent: brass, like a key. Dark text sits on it. */
   --accent: #d4a55a;
@@ -25,6 +32,7 @@
   --negative: #e5484d;
 
   --font: 'Instrument Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --display: 'Bricolage Grotesque Variable', var(--font);
   --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
   --r-small: 6px;
@@ -74,6 +82,13 @@ h4 {
   font-weight: 500;
   line-height: 1.2;
   color: var(--text);
+}
+
+h1,
+h2 {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 p {
@@ -176,7 +191,7 @@ a:hover {
 }
 
 ::selection {
-  background: rgba(212, 165, 90, 0.3);
+  background: rgba(212, 165, 90, 0.32);
   color: var(--text);
 }
 

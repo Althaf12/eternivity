@@ -5,6 +5,7 @@ import { GoogleOAuthProvider } from '@react-oauth/google'
 import App from './App'
 import { config } from './config'
 import '@fontsource-variable/instrument-sans'
+import '@fontsource-variable/bricolage-grotesque'
 import '@fontsource/jetbrains-mono/400.css'
 import './styles/base.css'
 

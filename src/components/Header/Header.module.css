@@ -2,7 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(11, 13, 20, 0.88);
+  background: rgba(11, 16, 32, 0.86);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--hairline);
 }
@@ -181,7 +181,7 @@
 }
 
 .avatar:hover {
-  border-color: rgba(238, 240, 245, 0.28);
+  border-color: rgba(226, 232, 255, 0.28);
 }
 
 .avatar img {
