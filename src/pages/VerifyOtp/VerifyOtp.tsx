@@ -3,6 +3,7 @@ import { useLocation, useNavigate, Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { ShieldCheck } from 'lucide-react';
 import { authService } from '../../services/authService';
+import { isSafeLocalPath, isSafeRedirect } from '../../utils/redirect';
 import styles from './VerifyOtp.module.css';
 
 export default function VerifyOtp() {
@@ -12,8 +13,10 @@ export default function VerifyOtp() {
 
   const mfaToken = location.state?.mfaToken as string | undefined;
   const identifier = location.state?.identifier as string | undefined;
-  const redirectUri = location.state?.redirectUri as string | undefined;
-  const from = location.state?.from as string | undefined;
+  const stateRedirect = location.state?.redirectUri as string | undefined;
+  const redirectUri = isSafeRedirect(stateRedirect) ? stateRedirect : undefined;
+  const stateFrom = location.state?.from as string | undefined;
+  const from = isSafeLocalPath(stateFrom) ? stateFrom : undefined;
 
   const [otp, setOtp] = useState<string[]>(Array(6).fill(''));
   const [error, setError] = useState('');

@@ -4,26 +4,9 @@ import { GoogleLogin, CredentialResponse } from '@react-oauth/google';
 import { useAuth } from '../../context/AuthContext';
 import { authService } from '../../services/authService';
 import { config } from '../../config';
+import { isSafeLocalPath as isValidFrom, isSafeRedirect as isValidRedirectUri } from '../../utils/redirect';
 import styles from './Login.module.css';
 
-function isValidRedirectUri(uri: string | null): uri is string {
-  if (!uri) return false;
-  try {
-    const url = new URL(uri);
-    return (
-      url.protocol === 'https:' &&
-      (url.hostname === 'eternivity.com' || url.hostname.endsWith('.eternivity.com'))
-    );
-  } catch {
-    return false;
-  }
-}
-
-function isValidFrom(path: string | null): path is string {
-  if (!path) return false;
-  // Must be a relative path starting with '/' but not '//' (protocol-relative URL)
-  return path.startsWith('/') && !path.startsWith('//');
-}
 
 export default function Login() {
   const { isAuthenticated, isLoading: isAuthLoading, login, googleLogin } = useAuth();
