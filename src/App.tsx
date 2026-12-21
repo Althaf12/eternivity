@@ -14,6 +14,7 @@ import SafeUsage from './pages/SafeUsage/SafeUsage'
 import ExpenseTracker from './pages/ExpenseTracker/ExpenseTracker'
 import PasswordVault from './pages/PasswordVault/PasswordVault'
 import CricketScorer from './pages/CricketScorer/CricketScorer'
+import TaskReminder from './pages/TaskReminder/TaskReminder'
 import Header from './components/Header/Header'
 import Footer from './components/Footer/Footer'
 import AuthModal from './components/AuthModal/AuthModal'
@@ -41,6 +42,7 @@ function AppContent() {
             <Route path="/services/expense-tracker" element={<ExpenseTracker />} />
             <Route path="/services/password-vault" element={<PasswordVault />} />
             <Route path="/services/cricket-scorer" element={<CricketScorer />} />
+            <Route path="/services/task-reminder" element={<TaskReminder />} />
           </Routes>
         </main>
         <Footer />

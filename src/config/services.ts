@@ -1,4 +1,4 @@
-import { KeyRound, Wallet, CircleDot, type LucideIcon } from 'lucide-react'
+import { KeyRound, Wallet, CircleDot, ListChecks, type LucideIcon } from 'lucide-react'
 import { config } from './index'
 
 export interface Service {
@@ -37,5 +37,13 @@ export const services: Service[] = [
     url: config.services.cricketScorer,
     page: '/services/cricket-scorer',
     icon: CircleDot,
+  },
+  {
+    name: 'Task Reminder',
+    summary: 'To-dos with reminders and a morning email',
+    host: 'tasks.eternivity.com',
+    url: config.services.taskReminder,
+    page: '/services/task-reminder',
+    icon: ListChecks,
   },
 ]

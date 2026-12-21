@@ -9,6 +9,7 @@ interface ImportMetaEnv {
   readonly VITE_EXPENSE_TRACKER_URL: string;
   readonly VITE_PASSWORD_VAULT_URL: string;
   readonly VITE_CRICKET_SCORER_URL: string;
+  readonly VITE_TASK_REMINDER_URL: string;
 }
 
 interface ImportMeta {

@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowUpRight, Box, Lock, LogIn } from 'lucide-react'
+import { ArrowUpRight, Bell, Box, Lock, LogIn } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { services, type Service } from '../../config/services'
 import styles from './Home.module.css'
@@ -15,6 +15,7 @@ const descriptions: Record<string, string> = {
   'Expense Tracker': 'Record income and spending, plan the month’s bills and see where the money went',
   'Password Vault': 'Keep your passwords in one place, encrypted in your browser before they are saved',
   'Cricket Scorer': 'Score limited-overs cricket ball by ball, even without signal, and share a live link',
+  'Task Reminder': 'Keep a list of things to do, get reminded on time, and see what is open each morning',
 }
 
 /** A small, true-to-life view of each app, built in code. */
@@ -43,6 +44,22 @@ function Preview({ name }: { name: string }) {
           <li><span>netbanking</span><span className={styles.dots}>•••••••••</span></li>
         </ul>
         <div className={styles.previewFoot}><Lock size={14} strokeWidth={1.5} /> Locked</div>
+      </div>
+    )
+  }
+  if (name === 'Task Reminder') {
+    return (
+      <div className={styles.preview} aria-hidden="true">
+        <div className={styles.previewHead}>
+          <span>Today</span>
+          <span>3 open</span>
+        </div>
+        <ul className={styles.rows}>
+          <li><span>Pay rent</span><span className={styles.late}>Overdue</span></li>
+          <li><span>Call the bank</span><span>1:30 PM</span></li>
+          <li><span>Renew passport</span><span>Fri</span></li>
+        </ul>
+        <div className={styles.previewFoot}><Bell size={14} strokeWidth={1.5} /> Morning email at 9:00</div>
       </div>
     )
   }

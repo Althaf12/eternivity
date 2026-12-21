@@ -1,4 +1,4 @@
-/* Shared by the Expense Tracker, Password Vault and Cricket Scorer pages. */
+/* Shared by the Expense Tracker, Password Vault, Cricket Scorer and Task Reminder pages. */
 .page {
   padding-bottom: 96px;
 }
@@ -462,4 +462,8 @@
     align-items: flex-start;
     padding: 24px;
   }
+}
+
+.rows .site small.overdue {
+  color: var(--negative, #e5484d);
 }
