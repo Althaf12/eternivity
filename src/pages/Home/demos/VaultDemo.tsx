@@ -49,7 +49,7 @@ export default function VaultDemo({ between, mark }: { between: React.ReactNode;
   const open = opened !== null
   return (
     <div className={d.sides}>
-      <div className={d.half}>
+      <div className={d.half} data-pane>
         <h3>You see</h3>
         <label className={d.field}>
           <span className={d.label}>Type a made-up password</span>
@@ -69,7 +69,7 @@ export default function VaultDemo({ between, mark }: { between: React.ReactNode;
             : <><LockOpen size={16} strokeWidth={2} aria-hidden="true" /> Open it with your key</>}
         </button>
       </div>
-      <div className={d.half}>
+      <div className={d.half} data-pane>
         <h3>{open ? 'You get back' : 'We keep'}</h3>
         <code className={`${d.sealed} ${open ? d.open : ''}`}>
           {!works ? 'Your browser can’t encrypt on this address' : open ? opened || '(empty)' : sealed || '…'}

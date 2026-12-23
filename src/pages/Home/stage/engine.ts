@@ -15,6 +15,8 @@ interface Stop {
   top: number; low: number; high: number
   /** Middle of the logo before it on the page. */
   before: number
+  /** With no room beside the text: where on the scroll the logo sets off from the place before, and where it arrives. */
+  travels: boolean; leaves: number; lands: number
 }
 interface Spring { v: number; to: number; s: number }
 
@@ -24,8 +26,8 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t
 
 /**
  * Paints the scene behind the home page. Each [data-stage] element marks where a logo belongs, and scrolling turns one
- * logo into the next. Where the styles make its place sticky the logo stays in view and changes there; on phones each
- * one rises into its place still as the logo before it, and changes on the way up. It only draws when something moved, so a page at rest costs nothing.
+ * logo into the next. Where the styles make its place sticky the logo stays in view and changes there; on phones it
+ * travels down behind the page to its next place. It only draws when something moved, so a page at rest costs nothing.
  * Returns null when the browser has no WebGL; the page then shows plain pictures instead.
  */
 export function start(canvas: HTMLCanvasElement, root: HTMLElement, onReady: () => void) {
@@ -64,6 +66,8 @@ export function start(canvas: HTMLCanvasElement, root: HTMLElement, onReady: () 
   let H = 0
   let narrow = false
   let end = 0
+  // Top and foot of each frosted pane on the page
+  let panes: [number, number][] = []
   let frame = 0
   let last = 0
   let slow = 0
@@ -103,6 +107,7 @@ export function start(canvas: HTMLCanvasElement, root: HTMLElement, onReady: () 
 
   /** How far a logo has formed: 0 when its section, or the logo itself, comes up the screen; 1 when it is in place. */
   const begun = (s: Stop, scroll: number) => {
+    if (s.travels) return (scroll - s.leaves) / (Math.min(end, s.lands + H * 0.2) - s.leaves)
     if (s.pinned) return (H * 0.84 - (s.top - scroll)) / (H * 0.46)
     // As it comes into view, or once the logo before it is out of the way
     const from = Math.max(H * 0.8, Math.min(H + s.size * 0.4, s.y - s.before + H * 0.08))
@@ -124,18 +129,27 @@ export function start(canvas: HTMLCanvasElement, root: HTMLElement, onReady: () 
       const pinned = getComputedStyle(el).position === 'sticky'
       const top = s.top + window.scrollY
       return {
-        x: r.left + r.width / 2, y, size: r.width, pinned, top, before: -Infinity,
+        x: r.left + r.width / 2, y, size: r.width, pinned, top, before: -Infinity, travels: false, leaves: 0, lands: 0,
         low: pinned ? top + r.width * 0.62 : y, high: pinned ? top + s.height - r.width * 0.56 : y,
         turn: Number(el.dataset.turn ?? 0), reed: Number(el.dataset.reed ?? 0), logo: Number(el.dataset.stage),
       }
     })
+    end = document.documentElement.scrollHeight - window.innerHeight
+    panes = Array.from(root.querySelectorAll('[data-pane]')).map((el) => {
+      const r = el.getBoundingClientRect()
+      return [r.top + window.scrollY, r.bottom + window.scrollY]
+    })
     // Neighbours that both stay in view share one place, so the logo never leaves it while it changes
     stops.forEach((s, n) => {
-      if (n) s.before = stops[n - 1].y
+      if (n) {
+        s.before = stops[n - 1].y
+        s.travels = !s.pinned && !stops[n - 1].pinned && !still.matches
+        s.leaves = Math.max(16, s.before - H * 0.22)
+        s.lands = Math.max(s.leaves + 120, Math.min(end - 40, s.y - H * 0.74))
+      }
       if (s.pinned && stops[n - 1]?.pinned) s.low = -Infinity
       if (s.pinned && stops[n + 1]?.pinned) s.high = Infinity
     })
-    end = document.documentElement.scrollHeight - window.innerHeight
     wake()
   }
 
@@ -191,11 +205,23 @@ export function start(canvas: HTMLCanvasElement, root: HTMLElement, onReady: () 
     let go = held ? ease(0, 0.9, way) : 1
     let turnInto = clamp((way - 0.05) / 0.9)
     let show = 1
+    if (b.travels) {
+      // Down behind the page, faint enough to read over, and into the next logo as it comes out into the open
+      const passed = clamp((scroll - b.leaves) / (b.lands - b.leaves))
+      go = passed * passed * (3 - 2 * passed)
+      turnInto = clamp((way - 0.3) / 0.7)
+      const y = mix(a.y, b.y, go)
+      const away = ease(a.size * 0.04, a.size * 0.3, y - a.y) * ease(0, b.size * 0.4, b.y - y)
+      // Frosted glass softens it, so behind a pane it can glow; behind bare words it has to be faint
+      const reach = a.size * 0.5
+      const behind = clamp(panes.reduce((sum, [top, foot]) => sum + Math.max(0, Math.min(foot, y + reach) - Math.max(top, y - reach)), 0) / (reach * 2))
+      show = mix(1, mix(0.3, 0.78, behind * behind), away)
+    }
     if (still.matches) turnInto = go = way < 0.5 && held ? 0 : 1
-    if (!held && i) show = ease(0, 0.12, way)
+    if (!held && i && !b.travels) show = ease(0, 0.12, way)
     // One about to hand over to a logo further down the page leaves before that one comes into view
     const after = stops[i + 1]
-    if (after && !after.pinned) show *= 1 - ease(-0.2, -0.02, begun(after, scroll))
+    if (after && !after.pinned && !after.travels) show *= 1 - ease(-0.2, -0.02, begun(after, scroll))
     // The light sweeps across once when the page opens
     const age = still.matches ? 1 : clamp((now - born) / 2400)
     if (age < 1) moving = true
@@ -275,7 +301,7 @@ export function start(canvas: HTMLCanvasElement, root: HTMLElement, onReady: () 
   watch.observe(canvas)
   window.addEventListener('scroll', wake, { passive: true })
   window.addEventListener('pointermove', move, { passive: true })
-  still.addEventListener('change', wake)
+  still.addEventListener('change', measure)
   listeners.add(beat)
   measure()
 
@@ -287,7 +313,7 @@ export function start(canvas: HTMLCanvasElement, root: HTMLElement, onReady: () 
     watch.disconnect()
     window.removeEventListener('scroll', wake)
     window.removeEventListener('pointermove', move)
-    still.removeEventListener('change', wake)
+    still.removeEventListener('change', measure)
     listeners.delete(beat)
   }
 }

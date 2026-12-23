@@ -113,7 +113,7 @@ export default function Home() {
             </>
           )}
         </div>
-        <nav className={styles.glimpses} aria-label="The apps">
+        <nav className={styles.glimpses} data-pane aria-label="The apps">
           {glimpses.map((g) => {
             const inner = <><b><img src={g.app.logo} alt="" width={32} height={32} />{g.app.name}{isAuthenticated && <ArrowUpRight size={18} strokeWidth={1.75} aria-hidden="true" />}</b>{!isAuthenticated ? g.inside : <span>{g.app.summary}</span>}</>
             return isAuthenticated
@@ -129,7 +129,7 @@ export default function Home() {
           <p>Add what you earn and spend, and watch the month fill up. Plan bills ahead, bring in an HDFC statement as a PDF, or take it all out as Excel.</p>
         </div>
         {spot(1, '/logo/expense_tracker.webp', -0.07)}
-        <div className={demo.window} role="group" aria-label="Try Expense Tracker">
+        <div className={demo.window} data-pane role="group" aria-label="Try Expense Tracker">
           {bar(money, 'money')}
           <MoneyDemo />
         </div>
@@ -151,7 +151,7 @@ export default function Home() {
           <p>Cricket Scorer works out free hits and super overs, and keeps going when the signal drops. Share one link and people follow every ball. Finish this chase:</p>
         </div>
         {spot(3, '/logo/cricket-scorer.webp', 0.06)}
-        <div className={demo.window} role="group" aria-label="Try Cricket Scorer">
+        <div className={demo.window} data-pane role="group" aria-label="Try Cricket Scorer">
           {bar(cricket, 'cricket')}
           <CricketDemo />
         </div>
@@ -164,7 +164,7 @@ export default function Home() {
           <p>Task Reminder comes back to you on time, by email if the app is closed. Share a list with family, and start each day with what’s still open.</p>
         </div>
         {spot(4, '/logo/task-reminder.webp', 0.05)}
-        <div className={demo.window} role="group" aria-label="Try Task Reminder">
+        <div className={demo.window} data-pane role="group" aria-label="Try Task Reminder">
           {bar(tasks, 'tasks')}
           <TasksDemo />
         </div>
