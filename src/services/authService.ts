@@ -5,6 +5,20 @@ import { config } from '../config';
 let isRefreshing = false;
 let refreshPromise: Promise<boolean> | null = null;
 
+/** Signing in worked, but the owner asked for this account to be deleted. The token can keep it. */
+export class AccountClosingError extends Error {
+  constructor(message: string, readonly closingToken: string, readonly eraseOn: string) {
+    super(message);
+    this.name = 'AccountClosingError';
+  }
+}
+
+function throwIfClosing(error: { code?: string; message: string; closingToken?: string; eraseOn?: string }): void {
+  if (error.code === 'ACCOUNT_CLOSING' && error.closingToken && error.eraseOn) {
+    throw new AccountClosingError(error.message, error.closingToken, error.eraseOn);
+  }
+}
+
 /**
  * Centralized SSO Auth Service
  * 
@@ -29,6 +43,7 @@ export const authService = {
 
     if (!response.ok) {
       const error = await response.json().catch(() => ({ message: 'Login failed' }));
+      throwIfClosing(error);
       throw new Error(error.message || 'Login failed');
     }
 
@@ -75,6 +90,7 @@ export const authService = {
 
     if (!response.ok) {
       const error = await response.json().catch(() => ({ message: 'Google authentication failed' }));
+      throwIfClosing(error);
       // Provide user-friendly error messages
       if (error.message?.includes('not configured')) {
         throw new Error('Google Sign-In is not available at this time');
@@ -327,6 +343,7 @@ export const authService = {
 
     if (!response.ok) {
       const error = await response.json().catch(() => ({ message: 'Invalid OTP code' }));
+      throwIfClosing(error);
       throw new Error(error.message || 'Invalid OTP code');
     }
   },
@@ -348,6 +365,42 @@ export const authService = {
     if (!response.ok) {
       const error = await response.json().catch(() => ({ message: 'Failed to disable MFA' }));
       throw new Error(error.message || 'Failed to disable MFA');
+    }
+  },
+
+  /**
+   * Delete the account in every app. It closes at once and is erased on the returned day (YYYY-MM-DD).
+   */
+  async deleteAccount(proof: { password?: string; googleCredential?: string; code?: string }): Promise<string> {
+    const response = await this.fetchWithAuth(config.api.auth.deletion, {
+      method: 'POST',
+      body: JSON.stringify(proof),
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ message: '' }));
+      throw new Error(error.message || 'Your account could not be deleted. Try again.');
+    }
+
+    return (await response.json()).eraseOn;
+  },
+
+  /**
+   * Keep an account that is waiting to be deleted, and sign in
+   */
+  async keepAccount(closingToken: string): Promise<void> {
+    const response = await fetch(config.api.auth.deletionCancel, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ closingToken }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ message: '' }));
+      throw new Error(error.message || 'Your account could not be reopened. Try again.');
     }
   },
 

@@ -21,6 +21,8 @@ export const config = {
       mfaEnable: `${AUTH_BASE_URL}/api/auth/mfa/enable`,
       mfaVerify: `${AUTH_BASE_URL}/api/auth/mfa/verify`,
       mfaDisable: `${AUTH_BASE_URL}/api/auth/mfa/disable`,
+      deletion: `${AUTH_BASE_URL}/api/auth/deletion`,
+      deletionCancel: `${AUTH_BASE_URL}/api/auth/deletion/cancel`,
       // Login page URL (for redirect)
       loginPage: `${AUTH_BASE_URL}/login`,
       // Legacy endpoints (kept for reference, will not be used)

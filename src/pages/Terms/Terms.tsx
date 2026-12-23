@@ -27,7 +27,7 @@ const sections: LegalSection[] = [
         <li>You must be 18 or older and able to enter into a contract.</li>
         <li>Give an email address that is yours. We use it to reset your password.</li>
         <li>Keep your password and codes to yourself, and tell us at <Mail to={email.security} /> if someone else may have used your account.</li>
-        <li>One account opens every app. You can stop at any time and ask us to delete it.</li>
+        <li>One account opens every app. You can stop at any time and delete it on your <Link to="/profile">account page</Link>.</li>
       </ul>
     ),
   },
@@ -106,6 +106,10 @@ const sections: LegalSection[] = [
     title: 'Changes, breaks and closing accounts',
     body: (
       <>
+        <p>
+          When you delete your account it closes at once, and after 14 days it is erased with everything in the apps.
+          Until then you can sign in and keep it.
+        </p>
         <p>
           We may change, pause or end an app. If we end one, we give reasonable notice so you can take your data out,
           unless the law or a security problem prevents it.

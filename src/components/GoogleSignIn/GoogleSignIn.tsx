@@ -5,7 +5,8 @@ import { config } from '../../config'
 import styles from './GoogleSignIn.module.css'
 
 interface Props {
-  mode: 'signin' | 'signup'
+  /** 'confirm' asks someone already signed in to prove it is them. */
+  mode: 'signin' | 'signup' | 'confirm'
   busy: boolean
   /** False while something else must be done first, such as agreeing to the terms. */
   allowed?: boolean
@@ -33,7 +34,7 @@ export default function GoogleSignIn({ mode, busy, allowed = true, onBlocked, on
 
   return (
     <>
-      <div className={styles.divider}><span>or</span></div>
+      {mode !== 'confirm' && <div className={styles.divider}><span>or</span></div>}
       <div className={styles.google} ref={box} tabIndex={-1} role="group" aria-label="Google sign-in">
         {open ? (
           <GoogleOAuthProvider
@@ -48,15 +49,15 @@ export default function GoogleSignIn({ mode, busy, allowed = true, onBlocked, on
               onError={() => onError('Google sign-in was cancelled or failed. Try again.')}
               theme="filled_black"
               size="large"
-              text={mode === 'signup' ? 'signup_with' : 'signin_with'}
+              text={mode === 'confirm' ? 'continue_with' : mode === 'signup' ? 'signup_with' : 'signin_with'}
               shape="rectangular"
             />
-            <p className={styles.note} role="status">{busy ? 'Signing in with Google…' : 'Choose Google’s button to go on'}</p>
+            <p className={styles.note} role="status">{busy ? (mode === 'confirm' ? 'Checking with Google…' : 'Signing in with Google…') : 'Choose Google’s button to go on'}</p>
           </GoogleOAuthProvider>
         ) : (
           <>
             <button type="button" className={`btn-secondary ${styles.start}`} onClick={() => (allowed ? setAsked(true) : onBlocked?.())}>
-              {mode === 'signup' ? 'Sign up with Google' : 'Sign in with Google'}
+              {mode === 'confirm' ? 'Confirm with Google' : mode === 'signup' ? 'Sign up with Google' : 'Sign in with Google'}
             </button>
             <p className={styles.note}>
               {children} This connects to Google, which may set its own cookies. See the <Link to="/cookies">cookie policy</Link>.

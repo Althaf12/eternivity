@@ -5,6 +5,8 @@ import { authService } from '../../services/authService';
 import { CircleCheck, KeyRound, LogOut, Package, ShieldCheck } from 'lucide-react';
 import { email } from '../../config/legal';
 import Dialog from '../../components/Dialog/Dialog';
+import DeleteAccount from '../../components/DeleteAccount/DeleteAccount';
+import { longDate } from '../../utils/date';
 import styles from './Profile.module.css';
 
 export default function Profile() {
@@ -31,6 +33,22 @@ export default function Profile() {
   const [mfaOtp, setMfaOtp] = useState('');
   const [mfaError, setMfaError] = useState('');
   const [mfaLoading, setMfaLoading] = useState(false);
+
+  // Deleting the account
+  const [showDelete, setShowDelete] = useState(false);
+  const [eraseOn, setEraseOn] = useState('');
+
+  if (eraseOn) {
+    return (
+      <section className={`page container ${styles['profile-page']}`}>
+        <h1>Your account is closed</h1>
+        <p className={styles.lead} role="status">
+          On {longDate(eraseOn)} it is deleted for good, in every app. To keep it, <Link to="/login">sign in</Link>{' '}
+          before then. We have emailed you the date.
+        </p>
+      </section>
+    );
+  }
 
   // Redirect to login if not authenticated
   if (!isLoading && !isAuthenticated) {
@@ -498,19 +516,31 @@ export default function Profile() {
             <h2>Your data</h2>
           </div>
           <p className={styles['mfa-desc']}>
-            Ask for a copy of your data, a correction, or to close your account in every app. Write from{' '}
-            {user?.email}, and we answer within 30 days. The <Link to="/privacy">privacy policy</Link> has the details.
+            For a copy of your data or a correction, write from {user?.email} and we answer within 30 days. You can
+            delete your account in every app yourself. The <Link to="/privacy">privacy policy</Link> has the details.
           </p>
           <div className={styles.actions}>
             <a className={`${styles['action-btn']} ${styles.secondary}`} href={`mailto:${email.privacy}?subject=${encodeURIComponent('Copy or correction of my data')}`}>
               Ask for a copy or correction
             </a>
-            <a className={`${styles['action-btn']} ${styles.danger}`} href={`mailto:${email.privacy}?subject=${encodeURIComponent('Delete my Eternivity account')}`}>
-              Ask to delete my account
-            </a>
+            <button className={`${styles['action-btn']} ${styles.danger}`} onClick={() => setShowDelete(true)}>
+              Delete my account
+            </button>
           </div>
         </div>
       </div>
+
+      {showDelete && user && (
+        <DeleteAccount
+          user={user}
+          onClose={() => setShowDelete(false)}
+          onDeleted={(day) => {
+            setShowDelete(false);
+            setEraseOn(day);
+            refreshUser(); // The session is over: this signs the page out
+          }}
+        />
+      )}
 
       {/* Change Password Modal */}
       {showChangePasswordModal && (

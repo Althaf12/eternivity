@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, Navigate, useSearchParams } from 'react-router-dom';
 import type { CredentialResponse } from '@react-oauth/google';
 import { useAuth } from '../../context/AuthContext';
-import { authService } from '../../services/authService';
+import { authService, AccountClosingError } from '../../services/authService';
+import ClosingNotice from '../../components/ClosingNotice/ClosingNotice';
 import GoogleSignIn from '../../components/GoogleSignIn/GoogleSignIn';
 import { isSafeLocalPath as isValidFrom, isSafeRedirect as isValidRedirectUri } from '../../utils/redirect';
 import styles from './Login.module.css';
@@ -21,6 +22,8 @@ export default function Login() {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+
+  const [closing, setClosing] = useState<AccountClosingError | null>(null);
 
   // Forgot password state
   const [showForgotPassword, setShowForgotPassword] = useState(false);
@@ -82,7 +85,8 @@ export default function Login() {
         return;
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred');
+      if (err instanceof AccountClosingError) setClosing(err);
+      else setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
       setIsLoading(false);
     }
@@ -113,7 +117,8 @@ export default function Login() {
         return;
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Google Sign-In failed');
+      if (err instanceof AccountClosingError) setClosing(err);
+      else setError(err instanceof Error ? err.message : 'Google Sign-In failed');
     } finally {
       setIsGoogleLoading(false);
     }
@@ -150,6 +155,11 @@ export default function Login() {
     setForgotPasswordSuccess(false);
     setError('');
   };
+
+  if (closing) {
+    // Once kept, the person is signed in and the checks above send them on
+    return <ClosingNotice closing={closing} onKept={() => setClosing(null)} onLeave={() => navigate('/')} />;
+  }
 
   // Forgot password view
   if (showForgotPassword) {
