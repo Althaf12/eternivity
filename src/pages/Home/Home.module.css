@@ -8,8 +8,9 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
   gap: 56px;
   align-items: center;
-  padding-top: 80px;
-  padding-bottom: 88px;
+  min-height: min(840px, calc(100vh - 80px));
+  padding-top: 56px;
+  padding-bottom: 72px;
 }
 
 .heroText {
@@ -18,7 +19,7 @@
 
 .heroShowcase {
   min-width: 0;
-  animation: rise 520ms var(--ease) 120ms both;
+  animation: rise 520ms var(--ease) 120ms backwards;
 }
 
 @keyframes rise {
@@ -34,9 +35,10 @@
 
 .hero h1 {
   text-wrap: balance;
-  font-size: 54px;
-  line-height: 1.04;
-  letter-spacing: -0.03em;
+  font-size: 62px;
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
 }
 
 .lead {
@@ -62,8 +64,8 @@
 
 /* App tiles */
 .apps h2 {
-  font-size: 28px;
-  margin-bottom: 24px;
+  font-size: 40px;
+  margin-bottom: 28px;
 }
 
 .tiles {
@@ -76,27 +78,53 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 20px;
-  border-radius: 16px;
-  background: var(--surface);
-  border: 1px solid var(--hairline);
-  transition: border-color var(--fast) var(--ease), background-color var(--fast) var(--ease);
+  padding: 10px 10px 18px;
+  border-radius: 30px;
+  background: var(--pane);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: var(--pane-light);
+  transition: border-color var(--fast) var(--ease), transform 280ms var(--ease);
 }
 
 .tile:hover,
 .tile:focus-within {
-  border-color: color-mix(in srgb, var(--app) 55%, transparent);
-  background: var(--raised);
+  border-color: color-mix(in srgb, var(--app) 70%, white 10%);
+  transform: translateY(-4px);
 }
 
-.tileMark {
-  display: block;
+.tile > *:not(.art) {
+  margin-inline: 12px;
+}
+
+/* The app's logo in front of its own strip of reeded glass */
+.art {
+  display: grid;
+  place-items: center;
+  height: 196px;
+  border-radius: 22px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.13) 0 1px, rgba(255, 255, 255, 0.03) 2px,
+      transparent 9px, rgba(3, 5, 14, 0.26) 21px 22px),
+    radial-gradient(120% 90% at 50% 108%, color-mix(in srgb, var(--app) 88%, white) 0%,
+      color-mix(in srgb, var(--app) 52%, transparent) 46%, color-mix(in srgb, var(--app) 14%, transparent) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.art img {
+  filter: drop-shadow(0 14px 14px rgba(3, 5, 14, 0.5));
+  transition: transform 280ms var(--ease);
+}
+
+.tile:hover .art img {
+  transform: translateY(-4px) scale(1.04);
 }
 
 .tile h3 {
-  margin-top: 16px;
-  font-size: 17px;
-  font-weight: 600;
+  margin-top: 20px;
+  font: 700 20px/1.2 var(--display);
+  letter-spacing: -0.01em;
 }
 
 /* The whole tile opens the app's page; "Open" sits above it and goes to the app itself */
@@ -108,7 +136,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: 16px;
+  border-radius: 30px;
 }
 
 .tileLink:hover {
@@ -154,10 +182,11 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
   border: 1px solid var(--hairline-strong);
+  background: rgba(226, 232, 255, 0.08);
   color: var(--text);
   font-size: 14px;
   font-weight: 500;
@@ -170,50 +199,120 @@
 }
 
 .open svg {
-  color: var(--app);
+  color: color-mix(in srgb, var(--app) 75%, white);
 }
 
-/* One line about the shared account */
+/* One account, wired to every app */
 .home .oneKey {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  margin-top: 64px;
-  padding-top: 32px;
-  /* A hairline as wide as the content, not the padded container */
-  background: linear-gradient(var(--hairline), var(--hairline)) no-repeat 24px 0 / calc(100% - 48px) 1px;
+  margin-top: 72px;
 }
 
-.oneKey svg {
-  flex: none;
-  margin-top: 2px;
-  color: var(--accent);
+.oneKeyPane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 48px;
+  align-items: center;
+  padding: 44px 48px;
+  border-radius: 34px;
+  background: var(--pane);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: var(--pane-light);
+}
+
+.oneKey h2 {
+  font-size: 32px;
 }
 
 .oneKey p {
-  max-width: 640px;
+  max-width: 460px;
+  margin-top: 12px;
+  font-size: 16px;
   color: var(--text-2);
 }
 
-.oneKey strong {
-  font-weight: 500;
-  color: var(--text);
+.link {
+  display: flex;
+  align-items: center;
+}
+
+.linkMain,
+.linkApps > span {
+  display: grid;
+  place-items: center;
+  border-radius: 22px;
+  background: rgba(226, 232, 255, 0.08);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.linkMain {
+  width: 112px;
+  height: 112px;
+  border-radius: 32px;
+}
+
+.linkApps {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding-left: 40px;
+}
+
+/* The gold line that joins the account to the apps */
+.linkApps::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  right: 30px;
+  top: 50%;
+  height: 2px;
+  background: var(--accent);
+}
+
+.linkApps > span {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  background: #1c2440;
 }
 
 @media (max-width: 1040px) {
   .home .hero {
-    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .hero h1 {
+    font-size: 46px;
+  }
+
+  .lead {
+    font-size: 17px;
+  }
+
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .oneKeyPane {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+}
+
+@media (max-width: 880px) {
+  .home .hero {
+    grid-template-columns: minmax(0, 1fr);
     gap: 40px;
+    min-height: 0;
     padding-top: 56px;
     padding-bottom: 64px;
   }
 
   .lead {
     max-width: 560px;
-  }
-
-  .tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -223,7 +322,7 @@
   }
 
   .hero h1 {
-    font-size: 38px;
+    font-size: 42px;
   }
 
   .lead {
@@ -238,7 +337,53 @@
     grid-template-columns: 1fr;
   }
 
+  .art {
+    height: 172px;
+  }
+
   .home .oneKey {
     margin-top: 48px;
+  }
+
+  .oneKeyPane {
+    padding: 28px 24px;
+    border-radius: 28px;
+  }
+
+  .oneKey h2 {
+    font-size: 27px;
+  }
+
+  .linkMain {
+    width: 72px;
+    height: 72px;
+    border-radius: 22px;
+  }
+
+  .linkMain img {
+    width: 46px;
+    height: 46px;
+  }
+
+  .linkApps {
+    gap: 6px;
+    padding-left: 18px;
+  }
+
+  .linkApps > span {
+    width: 44px;
+    height: 44px;
+    border-radius: 15px;
+  }
+
+  .linkApps img {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+@media (max-width: 380px) {
+  .hero h1 {
+    font-size: 36px;
   }
 }

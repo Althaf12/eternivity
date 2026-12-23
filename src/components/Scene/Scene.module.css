@@ -1,0 +1,41 @@
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.scene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/scene/glass-wide.webp') right top / cover no-repeat;
+}
+
+.quiet {
+  opacity: 0.2;
+}
+
+/* Dims as the page scrolls, so the words further down stay easy to read */
+@supports (animation-timeline: scroll()) {
+  .scene::before {
+    animation: dim linear both;
+    animation-timeline: scroll(root);
+    animation-range: 80px 720px;
+  }
+}
+
+@keyframes dim {
+  to {
+    opacity: 0.42;
+  }
+}
+
+@media (max-width: 880px), (max-aspect-ratio: 4 / 5) {
+  .scene::before {
+    /* Starts lower, clear of the opening words */
+    top: 96px;
+    background-image: url('/scene/glass-tall.webp');
+    background-position: center top;
+  }
+}

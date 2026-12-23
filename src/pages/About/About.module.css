@@ -24,15 +24,18 @@
   grid-template-columns: 1fr 1fr;
   gap: 1px;
   margin-top: 48px;
-  background: var(--hairline);
-  border: 1px solid var(--hairline);
+  background: var(--pane);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: var(--pane-light);
   border-radius: var(--r-card);
   overflow: hidden;
 }
 
 .feature-item {
   padding: 24px;
-  background: var(--surface);
+  box-shadow: 0 0 0 0.5px var(--hairline);
 }
 
 .feature-item svg {

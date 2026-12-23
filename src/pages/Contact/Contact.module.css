@@ -21,8 +21,11 @@
   gap: 16px;
   margin-top: 32px;
   padding: 16px 24px 16px 16px;
-  background: var(--surface);
-  border: 1px solid var(--hairline);
+  background: var(--pane);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: var(--pane-light);
   border-radius: var(--r-card);
   transition: border-color var(--fast) var(--ease);
 }

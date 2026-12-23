@@ -16,6 +16,7 @@ import PasswordVault from './pages/PasswordVault/PasswordVault'
 import CricketScorer from './pages/CricketScorer/CricketScorer'
 import TaskReminder from './pages/TaskReminder/TaskReminder'
 import Header from './components/Header/Header'
+import Scene from './components/Scene/Scene'
 import Footer from './components/Footer/Footer'
 import AuthModal from './components/AuthModal/AuthModal'
 import { ToastContainer } from './components/Toast/Toast'
@@ -25,6 +26,7 @@ function AppContent() {
   
   return (
     <>
+      <Scene />
       <div className="app-root">
         <Header />
         <main>
