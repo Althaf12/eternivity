@@ -2,7 +2,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useLocation, useNavigate, Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { ShieldCheck } from 'lucide-react';
-import { authService } from '../../services/authService';
+import { authService, AccountClosingError } from '../../services/authService';
+import ClosingNotice from '../../components/ClosingNotice/ClosingNotice';
 import { isSafeLocalPath, isSafeRedirect } from '../../utils/redirect';
 import styles from './VerifyOtp.module.css';
 
@@ -21,6 +22,7 @@ export default function VerifyOtp() {
   const [otp, setOtp] = useState<string[]>(Array(6).fill(''));
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [closing, setClosing] = useState<AccountClosingError | null>(null);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   // Focus first input on mount and clear navigation state to prevent stale data on back/forward
@@ -29,6 +31,18 @@ export default function VerifyOtp() {
     // Replace current history entry without state so back/forward won't replay stale mfaToken
     window.history.replaceState({}, '');
   }, []);
+
+  const goOn = () => {
+    if (redirectUri) {
+      window.location.href = redirectUri;
+    } else {
+      navigate(from || '/', { replace: true });
+    }
+  };
+
+  if (closing) {
+    return <ClosingNotice closing={closing} onKept={goOn} onLeave={() => navigate('/')} />;
+  }
 
   // Redirect if already authenticated
   if (isAuthenticated) {
@@ -90,14 +104,12 @@ export default function VerifyOtp() {
     try {
       await authService.verifyMfaLogin(mfaToken, otpCode);
       await completeMfaLogin();
-      if (redirectUri) {
-        window.location.href = redirectUri;
-      } else if (from) {
-        navigate(from, { replace: true });
-      } else {
-        navigate('/', { replace: true });
-      }
+      goOn();
     } catch (err) {
+      if (err instanceof AccountClosingError) {
+        setClosing(err);
+        return;
+      }
       setError(err instanceof Error ? err.message : 'Invalid OTP code');
       setOtp(Array(6).fill(''));
       inputRefs.current[0]?.focus();

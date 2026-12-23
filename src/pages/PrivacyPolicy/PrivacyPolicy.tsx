@@ -135,8 +135,12 @@ const sections: LegalSection[] = [
     title: 'How long we keep it',
     body: (
       <ul>
-        <li><strong>Account and app data:</strong> until you delete it or ask us to delete your account.</li>
-        <li><strong>After a deletion request:</strong> removed within 30 days, and from any backup copies within 90 days, unless the law makes us keep it longer.</li>
+        <li><strong>Account and app data:</strong> until you delete it or delete your account.</li>
+        <li>
+          <strong>When you delete your account:</strong> it closes at once in every app. For 14 days you can sign in and
+          keep it. Then your account and everything in the apps is erased, at the latest 30 days after you asked, and
+          from any backup copies within 90 days, unless the law makes us keep something longer.
+        </li>
         <li><strong>Items you delete in Cricket Scorer:</strong> hidden at once, and erased with your account or when you ask.</li>
         <li><strong>Sign-in records:</strong> deleted after the sign-in expires, normally 7 days after it was last renewed.</li>
         <li><strong>Password reset links:</strong> valid for 30 minutes, then deleted by a daily clean-up.</li>
@@ -173,12 +177,18 @@ const sections: LegalSection[] = [
         <ul>
           <li>tell you what we hold about you and give you a copy,</li>
           <li>correct or complete it,</li>
-          <li>delete it, or close your account in every app,</li>
+          <li>delete it,</li>
           <li>stop using it, by withdrawing your consent. This is as easy as giving it, and does not affect what was done before,</li>
           <li>record someone who may use these rights for you if you die or cannot act.</li>
         </ul>
         <p>
-          Write to <Mail to={email.privacy} /> from the email address on your account. It is free, and we answer within
+          To delete your account in every app, sign in, open your <Link to="/profile">account page</Link> and choose
+          Delete my account. Shared task lists you own end for everyone, and each task goes to the person it was
+          given to or who added it. In lists owned by someone else, your tasks pass to that person.
+        </p>
+        <p>
+          For anything else, or if you cannot sign in, write to <Mail to={email.privacy} /> from the email address on
+          your account. It is free, and we answer within
           30 days. Without the data an account needs, we have to close the account.
         </p>
         <p>
