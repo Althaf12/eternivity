@@ -70,7 +70,7 @@ export default function Header() {
               <div className={styles.menu}>
                 {services.map((s) => (
                   <Link key={s.page} to={s.page} className={styles.serviceItem} onClick={() => setShowServices(false)}>
-                    <s.icon size={18} strokeWidth={1.5} />
+                    <img src={s.logo} alt="" width={24} height={24} />
                     <span>
                       <strong>{s.name}</strong>
                       <small>{s.host}</small>

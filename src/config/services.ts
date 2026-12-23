@@ -1,4 +1,3 @@
-import { KeyRound, Wallet, CircleDot, ListChecks, type LucideIcon } from 'lucide-react'
 import { config } from './index'
 
 export interface Service {
@@ -9,7 +8,7 @@ export interface Service {
   host: string
   url: string
   page: string
-  icon: LucideIcon
+  logo: string
   status?: string
 }
 
@@ -20,7 +19,7 @@ export const services: Service[] = [
     host: 'expensetracker.eternivity.com',
     url: config.services.expenseTracker,
     page: '/services/expense-tracker',
-    icon: Wallet,
+    logo: '/logo/expense-tracker-mark.webp',
   },
   {
     name: 'Password Vault',
@@ -28,7 +27,7 @@ export const services: Service[] = [
     host: 'passwordvault.eternivity.com',
     url: config.services.passwordVault,
     page: '/services/password-vault',
-    icon: KeyRound,
+    logo: '/logo/password-vault-mark.webp',
   },
   {
     name: 'Cricket Scorer',
@@ -36,7 +35,7 @@ export const services: Service[] = [
     host: 'cricket.eternivity.com',
     url: config.services.cricketScorer,
     page: '/services/cricket-scorer',
-    icon: CircleDot,
+    logo: '/logo/cricket-scorer-mark.webp',
   },
   {
     name: 'Task Reminder',
@@ -44,6 +43,6 @@ export const services: Service[] = [
     host: 'tasks.eternivity.com',
     url: config.services.taskReminder,
     page: '/services/task-reminder',
-    icon: ListChecks,
+    logo: '/logo/task-reminder-mark.webp',
   },
 ]

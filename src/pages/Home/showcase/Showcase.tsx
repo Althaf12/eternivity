@@ -44,7 +44,7 @@ export default function Showcase() {
               style={{ '--app': a.color } as React.CSSProperties}
               onClick={() => select(i)}
             >
-              <a.icon size={16} strokeWidth={1.75} aria-hidden="true" />
+              <img src={a.logo} alt="" width={20} height={20} />
               <span>{a.short}</span>
               {selected && auto && (
                 <i
@@ -69,7 +69,7 @@ export default function Showcase() {
         onKeyDown={stop}
       >
         <div className={styles.windowBar}>
-          <span className={styles.appMark}><app.icon size={14} strokeWidth={2} aria-hidden="true" /></span>
+          <img src={app.logo} alt="" width={24} height={24} />
           <span className={styles.windowTitle}>{app.name}</span>
           <span className={styles.windowHost}>{app.host}</span>
         </div>

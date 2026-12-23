@@ -48,7 +48,7 @@ export default function Home() {
             const d = details[s.name]
             return (
               <article key={s.name} className={styles.tile} style={{ '--app': d?.color } as React.CSSProperties}>
-                <span className={styles.tileMark} aria-hidden="true"><s.icon size={18} strokeWidth={1.75} /></span>
+                <img className={styles.tileMark} src={s.logo} alt="" width={40} height={40} />
                 <h3><Link to={s.page} className={styles.tileLink}>{s.name}</Link></h3>
                 <span className={styles.host}>{s.host}</span>
                 <p>{d?.line ?? s.summary}</p>

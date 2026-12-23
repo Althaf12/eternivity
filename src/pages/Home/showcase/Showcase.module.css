@@ -117,16 +117,6 @@
   border-bottom: 1px solid var(--hairline);
 }
 
-.appMark {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-  background: var(--app);
-  color: var(--bg-deep);
-}
-
 .windowTitle {
   font-weight: 600;
   font-size: 14px;
