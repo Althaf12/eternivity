@@ -112,7 +112,7 @@ export default function VerifyOtp() {
         <div className={styles['otp-icon']}><ShieldCheck size={20} strokeWidth={1.5} /></div>
 
         <div className={styles['otp-header']}>
-          <h2>Two-step sign-in</h2>
+          <h1>Two-step sign-in</h1>
           <p>Enter the 6-digit code from your authenticator app</p>
           {identifier && (
             <p className={styles['otp-identifier']}>Signing in as <strong>{identifier}</strong></p>
@@ -120,14 +120,15 @@ export default function VerifyOtp() {
         </div>
 
         <form className={styles['otp-form']} onSubmit={handleSubmit}>
-          {error && <div className={styles['error-message']}>{error}</div>}
+          {error && <div className={styles['error-message']} role="alert">{error}</div>}
 
-          <div className={styles['otp-inputs']} onPaste={handlePaste}>
+          <div className={styles['otp-inputs']} role="group" aria-label="6-digit code" onPaste={handlePaste}>
             {otp.map((digit, index) => (
               <input
                 key={index}
                 ref={(el) => { inputRefs.current[index] = el; }}
                 type="text"
+                aria-label={`Digit ${index + 1} of 6`}
                 inputMode="numeric"
                 maxLength={1}
                 value={digit}
@@ -135,7 +136,7 @@ export default function VerifyOtp() {
                 onKeyDown={(e) => handleKeyDown(index, e)}
                 className={styles['otp-input']}
                 disabled={isLoading}
-                autoComplete="one-time-code"
+                autoComplete={index === 0 ? 'one-time-code' : 'off'}
               />
             ))}
           </div>

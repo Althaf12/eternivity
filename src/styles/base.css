@@ -12,9 +12,11 @@
   --bg: #080c1a;
   --hairline: rgba(226, 232, 255, 0.1);
   --hairline-strong: rgba(226, 232, 255, 0.2);
+  /* Edge of a form field: 3:1 against the pane, so people can see where to type */
+  --field-edge: rgba(226, 232, 255, 0.46);
 
   /* Glass. A pane sets --pane as background and --blur as backdrop-filter */
-  --surface: rgba(11, 16, 34, 0.66);
+  --surface: rgba(11, 16, 34, 0.8);
   --raised: rgba(226, 232, 255, 0.09);
   --field: rgba(4, 7, 18, 0.5);
   --menu: #121830;
@@ -24,7 +26,7 @@
     0 32px 64px -24px rgba(2, 4, 12, 0.75);
   --text: #eef1fa;
   --text-2: #bcc4d9;
-  --text-3: #98a2bf;
+  --text-3: #a9b2cc;
 
   /* Each app's own colour, used only inside its preview and tile */
   --app-tasks: #2bb3a0;
@@ -38,7 +40,7 @@
   --accent-hover: #e0b46c;
   --on-accent: #1a1408;
   --positive: #4cc38a;
-  --negative: #ff8288;
+  --negative: #ff9a9f;
 
   --font: 'Instrument Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --display: 'Red Hat Display Variable', var(--font);
@@ -206,6 +208,43 @@ a:hover {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+#main {
+  min-width: 0;
+}
+
+#main:focus {
+  outline: none;
+}
+
+/* Read by screen readers, not shown */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* First stop for the keyboard; hidden until it has focus */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 300;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  transform: translateY(-80px);
+}
+
+.skip-link:focus {
+  color: var(--bg);
+  transform: none;
 }
 
 ::selection {

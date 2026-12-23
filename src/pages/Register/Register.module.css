@@ -32,11 +32,11 @@
   margin-bottom: 24px;
 }
 
-.auth-header h2,
-.otp-header h2,
-.modal-header h2,
-.card-header h2,
-.reset-card > h2 {
+.auth-header h1,
+.otp-header h1,
+.modal-header h1,
+.card-header h1,
+.reset-card > h1 {
   font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -104,7 +104,7 @@
   height: 44px;
   padding: 0 12px;
   background: var(--field);
-  border: 1px solid var(--hairline-strong);
+  border: 1px solid var(--field-edge);
   border-radius: var(--r-control);
   color: var(--text);
   font: 400 15px/1 var(--font);
@@ -116,7 +116,7 @@
 }
 
 .form-group input:hover {
-  border-color: rgba(226, 232, 255, 0.22);
+  border-color: rgba(226, 232, 255, 0.7);
 }
 
 .form-group input:focus {
@@ -138,6 +138,41 @@
 
 .forgot-password-link:hover {
   color: var(--text);
+}
+
+/* What a field is for, and the two boxes to tick */
+.help {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+.consents {
+  display: grid;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.consent {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.consent input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.consent a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .submit-btn {
@@ -215,62 +250,6 @@
   color: var(--text);
 }
 
-/* Password strength: four short bars */
-.password-strength {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-  margin-top: 4px;
-}
-
-.strength-bar {
-  height: 3px;
-  border-radius: 2px;
-  background: var(--raised);
-  transition: background-color var(--fast) var(--ease);
-}
-
-.strength-bar.weak {
-  background: var(--negative);
-}
-
-.strength-bar.medium {
-  background: var(--accent);
-}
-
-.strength-bar.strong {
-  background: var(--positive);
-}
-
-/* Or, then Google */
-.divider {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 24px 0;
-  font-size: 13px;
-  color: var(--text-3);
-}
-
-.divider::before,
-.divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--hairline);
-}
-
-.google-signin {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-}
-
-.google-loading {
-  font-size: 13px;
-  color: var(--text-3);
-}
-
 .switch-mode,
 .otp-footer {
   margin-top: 24px;
@@ -312,7 +291,7 @@
   height: 52px;
   text-align: center;
   background: var(--field);
-  border: 1px solid var(--hairline-strong);
+  border: 1px solid var(--field-edge);
   border-radius: var(--r-control);
   color: var(--text);
   font: 400 22px/1 var(--mono);

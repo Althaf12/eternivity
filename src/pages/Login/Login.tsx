@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, Navigate, useSearchParams } from 'react-router-dom';
-import { GoogleLogin, CredentialResponse } from '@react-oauth/google';
+import type { CredentialResponse } from '@react-oauth/google';
 import { useAuth } from '../../context/AuthContext';
 import { authService } from '../../services/authService';
-import { config } from '../../config';
+import GoogleSignIn from '../../components/GoogleSignIn/GoogleSignIn';
 import { isSafeLocalPath as isValidFrom, isSafeRedirect as isValidRedirectUri } from '../../utils/redirect';
 import styles from './Login.module.css';
 
@@ -119,10 +119,6 @@ export default function Login() {
     }
   };
 
-  const handleGoogleError = () => {
-    setError('Google Sign-In was cancelled or failed. Please try again.');
-  };
-
   const validateEmail = (emailToValidate: string): boolean => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(emailToValidate);
@@ -161,7 +157,7 @@ export default function Login() {
       <section className={styles['auth-page']}>
         <div className={styles['auth-card']}>
           <div className={styles['auth-header']}>
-            <h2>Reset password</h2>
+            <h1>Reset password</h1>
             <p>
               {forgotPasswordSuccess
                 ? 'Check your email for reset instructions'
@@ -170,7 +166,7 @@ export default function Login() {
           </div>
 
           {forgotPasswordSuccess ? (
-            <div className={styles['success-message']}>
+            <div className={styles['success-message']} role="status">
               <p>We've sent a password reset link to <strong>{forgotPasswordEmail}</strong></p>
               <p>Please check your inbox and follow the instructions to reset your password.</p>
               <button
@@ -178,12 +174,12 @@ export default function Login() {
                 className={styles['submit-btn']}
                 onClick={handleBackToLogin}
               >
-                Back to Sign In
+                Back to sign in
               </button>
             </div>
           ) : (
             <form className={styles.form} onSubmit={handleForgotPassword}>
-              {error && <div className={styles['error-message']}>{error}</div>}
+              {error && <div className={styles['error-message']} role="alert">{error}</div>}
 
               <div className={styles['form-group']}>
                 <label htmlFor="forgotEmail">Email address</label>
@@ -210,7 +206,6 @@ export default function Login() {
               <button
                 type="button"
                 onClick={handleBackToLogin}
-                
               >
                 Sign in
               </button>
@@ -225,12 +220,12 @@ export default function Login() {
     <section className={styles['auth-page']}>
       <div className={styles['auth-card']}>
         <div className={styles['auth-header']}>
-          <h2>Sign in</h2>
+          <h1>Sign in</h1>
           <p>One account for every Eternivity app</p>
         </div>
 
         <form className={styles.form} onSubmit={handleSubmit}>
-          {error && <div className={styles['error-message']}>{error}</div>}
+          {error && <div className={styles['error-message']} role="alert">{error}</div>}
 
           <div className={styles['form-group']}>
             <label htmlFor="identifier">Username or email</label>
@@ -241,7 +236,7 @@ export default function Login() {
               onChange={(e) => setIdentifier(e.target.value)}
               placeholder="Enter username or email"
               required
-              autoComplete="username email"
+              autoComplete="username"
             />
           </div>
 
@@ -271,29 +266,11 @@ export default function Login() {
         </form>
 
         {/* Google Sign-In */}
-        {config.google.clientId && (
-          <>
-            <div className={styles.divider}>
-              <span>or</span>
-            </div>
-
-            <div className={styles['google-signin']}>
-              <GoogleLogin
-                onSuccess={handleGoogleSuccess}
-                onError={handleGoogleError}
-                useOneTap
-                theme="filled_black"
-                size="large"
-                text="signin_with"
-                shape="rectangular"
-                width="100%"
-              />
-              {isGoogleLoading && (
-                <p className={styles['google-loading']}>Signing in with Google…</p>
-              )}
-            </div>
-          </>
-        )}
+        <GoogleSignIn mode="signin" busy={isGoogleLoading} onCredential={handleGoogleSuccess} onError={setError}>
+          New here? Signing in with Google creates an account: you must be 18 or older, and you agree to
+          the <Link to="/terms">terms</Link> and to our use of your data under
+          the <Link to="/privacy">privacy policy</Link>.
+        </GoogleSignIn>
 
         <div className={styles['switch-mode']}>
           <span>Don't have an account?</span>

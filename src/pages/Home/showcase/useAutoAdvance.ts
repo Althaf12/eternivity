@@ -28,5 +28,8 @@ export function useAutoAdvance(count: number) {
   }, [count])
   const stop = useCallback(() => setAuto(false), [])
 
-  return { index, auto, paused, setPaused, next, select, stop }
+  /** Starts or stops the cycle by hand. */
+  const toggle = useCallback(() => setAuto((on) => !on), [])
+
+  return { index, auto, toggle, paused, setPaused, next, select, stop }
 }

@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { authService } from '../../services/authService';
 import { CircleCheck, KeyRound, LogOut, Package, ShieldCheck } from 'lucide-react';
+import { email } from '../../config/legal';
+import Dialog from '../../components/Dialog/Dialog';
 import styles from './Profile.module.css';
 
 export default function Profile() {
@@ -211,27 +213,27 @@ export default function Profile() {
           <div className={styles['avatar-section']}>
             <div className={styles['avatar-large']}>
               {user?.profileImageUrl ? (
-                <img src={user.profileImageUrl} alt={`${user.username} profile`} />
+                <img src={user.profileImageUrl} alt="" referrerPolicy="no-referrer" />
               ) : (
                 user ? getInitials(user.username) : '?'
               )}
             </div>
             <div className={styles['user-info']}>
-              <h4>{user?.username}</h4>
+              <h2>{user?.username}</h2>
               <p>{user?.email}</p>
             </div>
           </div>
 
           <div className={styles['card-header']}>
-            <h3>Details</h3>
+            <h2>Details</h2>
           </div>
 
           <div className={styles['info-row']}>
-            <label>Username</label>
+            <span>Username</span>
             <span>{user?.username}</span>
           </div>
           <div className={styles['info-row']}>
-            <label>Email</label>
+            <span>Email</span>
             <span>{user?.email}</span>
           </div>
 
@@ -248,7 +250,7 @@ export default function Profile() {
                 className={`${styles['action-btn']} ${styles.primary}`}
                 onClick={handleResetPassword}
               >
-                <KeyRound size={16} strokeWidth={1.5} /> Reset password
+                <KeyRound size={16} strokeWidth={1.5} /> Change password
               </button>
             )}
             <button
@@ -263,7 +265,7 @@ export default function Profile() {
         {/* Right Column - Subscriptions */}
         <div className={styles['profile-card']}>
           <div className={styles['card-header']}>
-            <h3>Apps</h3>
+            <h2>Apps</h2>
           </div>
 
           {subscriptions.length > 0 ? (
@@ -299,7 +301,7 @@ export default function Profile() {
                     <div className={styles['subscription-info']}>
                       <div className={styles['subscription-icon']}><Package size={16} strokeWidth={1.5} /></div>
                       <div className={styles['subscription-details']}>
-                        <h5>{name.replace(/([a-z])([A-Z])/g, '$1 $2')}</h5>
+                        <h3>{name.replace(/([a-z])([A-Z])/g, '$1 $2')}</h3>
                         <div className={styles['subscription-meta']}>
                           <div className={styles['subscription-line']}>
                             <span className={styles['subscription-plan']}>{String(plan)} plan</span>
@@ -317,7 +319,6 @@ export default function Profile() {
 
                     <span
                       className={`${styles['subscription-status']} ${isActive ? styles['status-active'] : styles['status-inactive']}`}
-                      aria-label={`Subscription status: ${status}`}
                     >
                       {String(status).charAt(0).toUpperCase() + String(status).slice(1).toLowerCase()}
                     </span>
@@ -336,7 +337,7 @@ export default function Profile() {
         {/* MFA / Two-Factor Authentication */}
         <div className={styles['profile-card']}>
           <div className={styles['card-header']}>
-            <h3>Two-step sign-in</h3>
+            <h2>Two-step sign-in</h2>
           </div>
 
           {user?.mfaEnabled ? (
@@ -353,7 +354,7 @@ export default function Profile() {
               {mfaStep === 'disable' ? (
                 <form onSubmit={handleDisableMfa} className={styles['mfa-form']}>
                   {mfaError && (
-                    <div className={`${styles.message} ${styles.error}`}>{mfaError}</div>
+                    <div className={`${styles.message} ${styles.error}`} role="alert">{mfaError}</div>
                   )}
                   <div className={styles['form-group']}>
                     <label htmlFor="disableOtp">Enter a code to confirm</label>
@@ -365,6 +366,7 @@ export default function Profile() {
                       value={mfaOtp}
                       onChange={(e) => setMfaOtp(e.target.value.replace(/\D/g, ''))}
                       placeholder="6-digit code"
+                      autoComplete="one-time-code"
                       required
                       disabled={mfaLoading}
                     />
@@ -392,7 +394,7 @@ export default function Profile() {
                   className={`${styles['action-btn']} ${styles.danger}`}
                   onClick={() => { setMfaStep('disable'); setMfaOtp(''); setMfaError(''); }}
                 >
-                  Turn off
+                  Turn off two-step sign-in
                 </button>
               )}
             </div>
@@ -408,7 +410,7 @@ export default function Profile() {
                     className={`${styles['action-btn']} ${styles.primary}`}
                     onClick={handleEnableMfa}
                   >
-                    <ShieldCheck size={16} strokeWidth={1.5} /> Turn on
+                    <ShieldCheck size={16} strokeWidth={1.5} /> Turn on two-step sign-in
                   </button>
                 </>
               )}
@@ -429,13 +431,13 @@ export default function Profile() {
                   </div>
                   {mfaSecret && (
                     <div className={styles['mfa-secret']}>
-                      <label>Or enter this key</label>
+                      <span>Or enter this key</span>
                       <code>{mfaSecret}</code>
                     </div>
                   )}
                   <form onSubmit={handleVerifyMfaSetup} className={styles['mfa-form']}>
                     {mfaError && (
-                      <div className={`${styles.message} ${styles.error}`}>{mfaError}</div>
+                      <div className={`${styles.message} ${styles.error}`} role="alert">{mfaError}</div>
                     )}
                     <div className={styles['form-group']}>
                       <label htmlFor="setupOtp">Code</label>
@@ -447,6 +449,7 @@ export default function Profile() {
                         value={mfaOtp}
                         onChange={(e) => setMfaOtp(e.target.value.replace(/\D/g, ''))}
                         placeholder="6-digit code"
+                      autoComplete="one-time-code"
                         required
                         disabled={mfaLoading}
                       />
@@ -475,7 +478,7 @@ export default function Profile() {
               {mfaStep === 'success' && (
                 <div className={styles['mfa-success']}>
                   <CircleCheck size={20} strokeWidth={1.5} />
-                  <h4>Two-step sign-in is on</h4>
+                  <h3>Two-step sign-in is on</h3>
                   <p>Next time you sign in, enter the code from your app.</p>
                   <button
                     className={`${styles['action-btn']} ${styles.primary}`}
@@ -488,21 +491,41 @@ export default function Profile() {
             </div>
           )}
         </div>
+
+        {/* Data and closing the account */}
+        <div className={styles['profile-card']}>
+          <div className={styles['card-header']}>
+            <h2>Your data</h2>
+          </div>
+          <p className={styles['mfa-desc']}>
+            Ask for a copy of your data, a correction, or to close your account in every app. Write from{' '}
+            {user?.email}, and we answer within 30 days. The <Link to="/privacy">privacy policy</Link> has the details.
+          </p>
+          <div className={styles.actions}>
+            <a className={`${styles['action-btn']} ${styles.secondary}`} href={`mailto:${email.privacy}?subject=${encodeURIComponent('Copy or correction of my data')}`}>
+              Ask for a copy or correction
+            </a>
+            <a className={`${styles['action-btn']} ${styles.danger}`} href={`mailto:${email.privacy}?subject=${encodeURIComponent('Delete my Eternivity account')}`}>
+              Ask to delete my account
+            </a>
+          </div>
+        </div>
       </div>
 
       {/* Change Password Modal */}
       {showChangePasswordModal && (
-        <div className={styles['modal-overlay']} onClick={() => setShowChangePasswordModal(false)}>
-          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-            <h3>Change password</h3>
-            <p>Enter your current password, then the new one.</p>
+        <Dialog
+          title="Change password"
+          description="Enter your current password, then the new one."
+          onClose={() => setShowChangePasswordModal(false)}
+        >
 
             <form onSubmit={handleChangePassword}>
               {changePasswordError && (
-                <div className={`${styles.message} ${styles.error}`}>{changePasswordError}</div>
+                <div className={`${styles.message} ${styles.error}`} role="alert">{changePasswordError}</div>
               )}
               {changePasswordSuccess && (
-                <div className={`${styles.message} ${styles.success}`}>{changePasswordSuccess}</div>
+                <div className={`${styles.message} ${styles.success}`} role="status">{changePasswordSuccess}</div>
               )}
 
               <div className={styles['form-group']}>
@@ -512,7 +535,7 @@ export default function Profile() {
                   id="oldPassword"
                   value={oldPassword}
                   onChange={(e) => setOldPassword(e.target.value)}
-                 
+                  autoComplete="current-password"
                   required
                   disabled={isChangingPassword}
                 />
@@ -525,6 +548,7 @@ export default function Profile() {
                   id="changeNewPassword"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
+                  autoComplete="new-password"
                   placeholder="At least 8 characters"
                   required
                   minLength={8}
@@ -550,23 +574,23 @@ export default function Profile() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+        </Dialog>
       )}
 
       {/* Set Password Modal */}
       {showSetPasswordModal && (
-        <div className={styles['modal-overlay']} onClick={() => setShowSetPasswordModal(false)}>
-          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-            <h3>Set a password</h3>
-            <p>Add a password so you can also sign in with your email, not only with Google.</p>
+        <Dialog
+          title="Set a password"
+          description="Add a password so you can also sign in with your email, not only with Google."
+          onClose={() => setShowSetPasswordModal(false)}
+        >
             
             <form onSubmit={handleSetPassword}>
               {setPasswordError && (
-                <div className={`${styles.message} ${styles.error}`}>{setPasswordError}</div>
+                <div className={`${styles.message} ${styles.error}`} role="alert">{setPasswordError}</div>
               )}
               {setPasswordSuccess && (
-                <div className={`${styles.message} ${styles.success}`}>{setPasswordSuccess}</div>
+                <div className={`${styles.message} ${styles.success}`} role="status">{setPasswordSuccess}</div>
               )}
 
               <div className={styles['form-group']}>
@@ -576,6 +600,7 @@ export default function Profile() {
                   id="newPassword"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="new-password"
                   placeholder="At least 8 characters"
                   required
                   minLength={8}
@@ -590,6 +615,7 @@ export default function Profile() {
                   id="confirmNewPassword"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
+                  autoComplete="new-password"
                   placeholder="Confirm your password"
                   required
                   minLength={8}
@@ -615,8 +641,7 @@ export default function Profile() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+        </Dialog>
       )}
     </section>
   );

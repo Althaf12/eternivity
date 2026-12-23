@@ -1,0 +1,189 @@
+/* A plain document: one column, hairline dividers, no cards */
+.policy {
+  max-width: 768px;
+}
+
+.policy h1 {
+  font-size: 36px;
+  letter-spacing: -0.02em;
+}
+
+.updated {
+  margin-top: 12px;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.intro {
+  margin-top: 20px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.contents {
+  margin: 32px 0 40px;
+  padding: 20px 24px;
+  background: var(--pane);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-card);
+  box-shadow: var(--pane-light);
+}
+
+.contents h2 {
+  font: 500 14px/1.4 var(--font);
+  letter-spacing: 0;
+  color: var(--text-2);
+}
+
+.contents ul {
+  columns: 2;
+  column-gap: 32px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contents li {
+  break-inside: avoid;
+}
+
+.contents a {
+  display: block;
+  padding: 4px 0;
+  font-size: 15px;
+}
+
+.section {
+  padding: 28px 0;
+  border-top: 1px solid var(--hairline);
+  /* Clears the sticky header when a contents link jumps here */
+  scroll-margin-top: 72px;
+}
+
+.section h2 {
+  margin-bottom: 12px;
+  font: 500 20px/1.3 var(--font);
+  letter-spacing: -0.005em;
+}
+
+.section h3 {
+  margin: 20px 0 6px;
+  font-size: 16px;
+}
+
+.section p,
+.section li,
+.section dd,
+.section dt,
+.section td,
+.section th {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-2);
+}
+
+.section p + p,
+.section p + ul,
+.section p + ol,
+.section ul + p,
+.section ol + p,
+.section dl + p,
+.section p + dl,
+.tableScroll + p {
+  margin-top: 12px;
+}
+
+.section ul,
+.section ol {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.section li + li {
+  margin-top: 6px;
+}
+
+.section li::marker {
+  color: var(--text-3);
+}
+
+.section strong {
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* In running text, colour alone does not mark a link */
+.section a,
+.intro a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.section dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 24px;
+  margin: 0;
+}
+
+.section dt {
+  color: var(--text-3);
+}
+
+.section dd {
+  margin: 0;
+  color: var(--text);
+  white-space: pre-line;
+}
+
+.tableScroll {
+  margin-top: 12px;
+  overflow-x: auto;
+}
+
+.section table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+}
+
+.section th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.section td,
+.section th {
+  padding: 10px 16px 10px 0;
+  vertical-align: top;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.section code {
+  font: 13px/1.6 var(--mono);
+  color: var(--text);
+}
+
+@media (max-width: 640px) {
+  .policy h1 {
+    font-size: 30px;
+  }
+
+  .contents ul {
+    columns: 1;
+  }
+
+  .section dl {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .section dd {
+    margin-bottom: 8px;
+  }
+}

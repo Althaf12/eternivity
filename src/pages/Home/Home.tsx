@@ -57,7 +57,7 @@ export default function Home() {
                 <div className={styles.tileFoot}>
                   <span className={styles.more}>About this app</span>
                   <a href={s.url} target="_blank" rel="noopener noreferrer" className={styles.open}>
-                    Open <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
+                    Open<span className="sr-only"> {s.name} (opens in a new tab)</span> <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
                   </a>
                 </div>
               </article>
@@ -72,7 +72,7 @@ export default function Home() {
             <h2 id="account-heading">One account opens all of them</h2>
             <p>
               Sign in once on eternivity.com and every app already knows you. Signing out here signs you out
-              everywhere.
+              of all of them in this browser.
             </p>
           </div>
           <div className={styles.link} aria-hidden="true">

@@ -80,6 +80,26 @@
   }
 }
 
+/* Moving content needs a way to stop it */
+.cycle {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--menu);
+  color: var(--text-2);
+  font: 500 13px/1 var(--font);
+  cursor: pointer;
+}
+
+.cycle:hover {
+  color: var(--text);
+}
+
 /* The app window */
 .window {
   position: relative;

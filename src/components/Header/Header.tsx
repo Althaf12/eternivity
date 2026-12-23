@@ -25,8 +25,22 @@ export default function Header() {
         setShowServices(false)
       }
     }
+    // Escape closes the open menu and puts focus back on the button that opened it
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return
+      for (const menu of [dropdownRef.current, servicesRef.current]) {
+        if (menu?.contains(document.activeElement)) menu.querySelector('button')?.focus()
+      }
+      setShowDropdown(false)
+      setShowServices(false)
+      setShowMenu(false)
+    }
     document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleEscape)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleEscape)
+    }
   }, [])
 
   // A new page closes every menu
@@ -61,7 +75,6 @@ export default function Header() {
               className={styles.servicesBtn}
               onClick={() => setShowServices(!showServices)}
               aria-expanded={showServices}
-              aria-haspopup="true"
             >
               Services
               <ChevronDown size={16} strokeWidth={1.5} className={showServices ? styles.caretOpen : ''} />
@@ -99,11 +112,11 @@ export default function Header() {
               <button
                 className={styles.avatar}
                 onClick={() => setShowDropdown(!showDropdown)}
-                aria-label="Account menu"
+                aria-label={`Account menu${user && !user.profileImageUrl ? `, ${initials(user.username)}` : ''}`}
                 aria-expanded={showDropdown}
               >
                 {user?.profileImageUrl ? (
-                  <img src={user.profileImageUrl} alt="" />
+                  <img src={user.profileImageUrl} alt="" referrerPolicy="no-referrer" />
                 ) : (
                   user ? initials(user.username) : '?'
                 )}

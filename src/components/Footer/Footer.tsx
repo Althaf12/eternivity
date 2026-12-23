@@ -11,6 +11,9 @@ export default function Footer() {
           <Link to="/about">About</Link>
           <Link to="/contact">Contact</Link>
           <Link to="/privacy">Privacy policy</Link>
+          <Link to="/terms">Terms</Link>
+          <Link to="/cookies">Cookies</Link>
+          <Link to="/refunds">Refunds</Link>
           <Link to="/safe-usage">Safe usage</Link>
         </nav>
       </div>

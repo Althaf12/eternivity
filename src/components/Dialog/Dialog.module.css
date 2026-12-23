@@ -1,0 +1,36 @@
+.dialog {
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  overflow-y: auto;
+  background: var(--menu);
+  color: var(--text);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-panel);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+}
+
+.dialog::backdrop {
+  background: rgba(7, 11, 23, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.body {
+  padding: 28px;
+}
+
+.body h2 {
+  font: 500 20px/1.2 var(--font);
+  letter-spacing: 0;
+}
+
+.body > p {
+  margin: 4px 0 20px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.body form {
+  display: grid;
+  gap: 16px;
+}

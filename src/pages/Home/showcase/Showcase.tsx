@@ -1,11 +1,12 @@
 import React, { useRef } from 'react'
+import { Pause, Play } from 'lucide-react'
 import { useAutoAdvance } from './useAutoAdvance'
 import { apps } from './apps'
 import styles from './Showcase.module.css'
 
 /** Four apps, one live preview at a time. Moves on every few seconds until the visitor takes over. */
 export default function Showcase() {
-  const { index, auto, paused, setPaused, next, select, stop } = useAutoAdvance(apps.length)
+  const { index, auto, toggle, paused, setPaused, next, select, stop } = useAutoAdvance(apps.length)
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
   const app = apps[index]
 
@@ -74,8 +75,13 @@ export default function Showcase() {
           <span className={styles.windowHost}>{app.host}</span>
         </div>
         <app.Preview />
-        {app.hint && <p className={styles.hint}>{app.hint}</p>}
+        <p className={styles.hint}>{app.hint ? `${app.hint}. Example data` : 'Example data'}</p>
       </div>
+
+      <button type="button" className={styles.cycle} onClick={toggle}>
+        {auto ? <Pause size={14} strokeWidth={1.75} aria-hidden="true" /> : <Play size={14} strokeWidth={1.75} aria-hidden="true" />}
+        {auto ? 'Pause the preview' : 'Play all previews'}
+      </button>
     </div>
   )
 }

@@ -85,9 +85,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+.example {
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
 .previewLabel {
   font-size: 13px;
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .figure {
@@ -99,7 +105,7 @@
 .delta {
   margin-top: 4px;
   font-size: 13px;
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .delta b {
@@ -195,17 +201,17 @@
 .rows .site small {
   display: block;
   font-size: 12px;
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .rows .dots {
   font: 14px/1 var(--mono);
   letter-spacing: 0.08em;
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .rows svg {
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .lockLine {
@@ -233,7 +239,7 @@
   align-items: center;
   justify-content: space-between;
   font-size: 13px;
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .live {
@@ -323,17 +329,17 @@
   color: var(--text-3);
 }
 
-.grid h4 {
+.grid h3 {
   margin-top: 12px;
   font-size: 15px;
   font-weight: 500;
 }
 
-.grid svg + h4 {
+.grid svg + h3 {
   margin-top: 12px;
 }
 
-.grid h4:first-child {
+.grid h3:first-child {
   margin-top: 0;
 }
 

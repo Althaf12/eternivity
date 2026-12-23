@@ -1,0 +1,41 @@
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--hairline);
+}
+
+.google {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.google:focus {
+  outline: none;
+}
+
+.start {
+  width: 100%;
+}
+
+.note {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
+.note a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

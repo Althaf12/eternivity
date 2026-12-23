@@ -69,7 +69,7 @@
   min-width: 0;
 }
 
-.user-info h4 {
+.user-info h2 {
   font-size: 18px;
   font-weight: 500;
 }
@@ -86,7 +86,7 @@
   margin-bottom: 12px;
 }
 
-.card-header h3 {
+.card-header h2 {
   font-size: 15px;
   font-weight: 500;
 }
@@ -101,7 +101,7 @@
   font-size: 14px;
 }
 
-.info-row label {
+.info-row > span:first-child {
   color: var(--text-3);
 }
 
@@ -222,7 +222,7 @@
   min-width: 0;
 }
 
-.subscription-details h5 {
+.subscription-details h3 {
   margin: 0;
   font-size: 14px;
   font-weight: 500;
@@ -345,7 +345,7 @@
   gap: 6px;
 }
 
-.mfa-secret label {
+.mfa-secret > span {
   font-size: 13px;
   color: var(--text-3);
 }
@@ -383,7 +383,7 @@
   color: var(--positive);
 }
 
-.mfa-success h4 {
+.mfa-success h3 {
   font-size: 15px;
   font-weight: 500;
 }
@@ -411,7 +411,7 @@
   height: 44px;
   padding: 0 12px;
   background: var(--field);
-  border: 1px solid var(--hairline-strong);
+  border: 1px solid var(--field-edge);
   border-radius: var(--r-control);
   color: var(--text);
   font: 400 15px/1 var(--font);
@@ -447,50 +447,6 @@
 }
 
 /* Dialogs */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  background: rgba(7, 11, 23, 0.72);
-  backdrop-filter: blur(4px);
-  animation: fade 180ms var(--ease);
-}
-
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
-}
-
-.modal {
-  width: 100%;
-  max-width: 420px;
-  padding: 28px;
-  background: var(--menu);
-  border: 1px solid var(--hairline-strong);
-  border-radius: var(--r-panel);
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
-}
-
-.modal h3 {
-  font-size: 20px;
-  font-weight: 500;
-}
-
-.modal > p {
-  margin: 4px 0 20px;
-  font-size: 14px;
-  color: var(--text-2);
-}
-
-.modal form {
-  display: grid;
-  gap: 16px;
-}
-
 .modal-actions {
   margin-top: 8px;
 }
@@ -513,4 +469,10 @@
   .profile-card {
     padding: 20px;
   }
+}
+
+.user-info h2,
+.card-header h2 {
+  font-family: var(--font);
+  letter-spacing: normal;
 }

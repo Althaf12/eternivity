@@ -60,3 +60,8 @@
   font-size: 14px;
   color: var(--text);
 }
+
+.more {
+  max-width: 640px;
+  margin-top: 48px;
+}

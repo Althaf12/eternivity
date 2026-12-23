@@ -38,4 +38,9 @@
     background-image: url('/scene/glass-tall.webp');
     background-position: center top;
   }
+
+  /* On a phone the opening text of an app's page runs over the picture */
+  .behindText {
+    opacity: 0.3;
+  }
 }

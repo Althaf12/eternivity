@@ -24,12 +24,13 @@ export default function CricketScorer() {
           </p>
           <div className={styles.actions}>
             <a href={url} target="_blank" rel="noopener noreferrer" className="btn-primary">
-              Open Cricket Scorer <ArrowUpRight size={16} strokeWidth={1.5} />
+              Open Cricket Scorer<span className="sr-only"> (opens in a new tab)</span> <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" />
             </a>
           </div>
         </div>
 
         <div className={styles.preview} aria-hidden="true">
+          <p className={styles.example}>Example data</p>
           <div className={styles.score}>
             <div className={styles.scoreTop}>
               <span className={styles.live}>Live</span>
@@ -60,7 +61,7 @@ export default function CricketScorer() {
           {features.map((f) => (
             <div key={f.title}>
               <f.icon size={18} strokeWidth={1.5} />
-              <h4>{f.title}</h4>
+              <h3>{f.title}</h3>
               <p>{f.desc}</p>
             </div>
           ))}

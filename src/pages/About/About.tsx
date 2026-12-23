@@ -1,11 +1,11 @@
 import React from 'react'
-import { Box, Gauge, Lock, Server } from 'lucide-react'
+import { Box, Lock, MegaphoneOff, Server } from 'lucide-react'
 import styles from './About.module.css'
 
 const points = [
-  { icon: Box, title: 'One job each', text: 'Every app is small and does a single thing, so it stays quick to learn and quick to load' },
-  { icon: Lock, title: 'Your data stays yours', text: 'Sign-in uses secure, HttpOnly cookies, and Password Vault encrypts passwords in your browser' },
-  { icon: Gauge, title: 'Light pages', text: 'No heavy frameworks on the page and no trackers, so screens open fast on a phone' },
+  { icon: Box, title: 'One job each', text: 'Every app is small and does a single thing, so there is little to learn' },
+  { icon: Lock, title: 'Your data stays yours', text: 'We do not sell it. Scripts on the page cannot read your sign-in cookies, and Password Vault encrypts passwords in your browser' },
+  { icon: MegaphoneOff, title: 'No ads', text: 'No adverts and no advertising or tracking cookies. Visits are counted without cookies' },
   { icon: Server, title: 'Its own address', text: 'Each app runs on its own subdomain of eternivity.com and shares one account' },
 ]
 
@@ -25,8 +25,8 @@ export default function About() {
       <div className={styles['feature-list']}>
         {points.map((p) => (
           <div key={p.title} className={styles['feature-item']}>
-            <p.icon size={18} strokeWidth={1.5} />
-            <h4>{p.title}</h4>
+            <p.icon size={18} strokeWidth={1.5} aria-hidden="true" />
+            <h2>{p.title}</h2>
             <p>{p.text}</p>
           </div>
         ))}

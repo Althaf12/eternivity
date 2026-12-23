@@ -42,7 +42,9 @@
   color: var(--text-3);
 }
 
-.feature-item h4 {
+.feature-item h2 {
+  font-family: var(--font);
+  letter-spacing: normal;
   margin-top: 12px;
   font-size: 15px;
   font-weight: 500;

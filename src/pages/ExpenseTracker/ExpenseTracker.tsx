@@ -41,7 +41,7 @@ const analytics = [
 const signIn = [
   { icon: KeyRound, title: 'Username and password', desc: 'Your Eternivity account, the same one as every other app' },
   { icon: LogIn, title: 'Google', desc: 'Sign in with your Google account instead of a password' },
-  { icon: RefreshCw, title: 'Sessions that refresh', desc: 'Sessions renew in the background. If that fails you are sent to sign in, and nothing is lost' },
+  { icon: RefreshCw, title: 'Sessions that refresh', desc: 'Sessions renew in the background. If that fails you are asked to sign in again' },
   { icon: UserRound, title: 'Guest mode', desc: 'Try everything with demo data and no account. It is cleared when you close the tab' },
 ]
 
@@ -81,12 +81,13 @@ export default function ExpenseTracker() {
           </ul>
           <div className={styles.actions}>
             <a href={url} target="_blank" rel="noopener noreferrer" className="btn-primary">
-              Open Expense Tracker <ArrowUpRight size={16} strokeWidth={1.5} />
+              Open Expense Tracker<span className="sr-only"> (opens in a new tab)</span> <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" />
             </a>
           </div>
         </div>
 
         <div className={styles.preview} aria-hidden="true">
+          <p className={styles.example}>Example data</p>
           <div className={styles.previewLabel}>Total balance</div>
           <div className={styles.figure}>₹55,253</div>
           <div className={styles.delta}><b>+₹4,180</b> vs last month</div>
@@ -116,7 +117,7 @@ export default function ExpenseTracker() {
           <div className={styles.grid}>
             {kpis.map((k) => (
               <div key={k.label}>
-                <h4>{k.label}</h4>
+                <h3>{k.label}</h3>
                 <p>{k.desc}</p>
               </div>
             ))}
@@ -141,7 +142,7 @@ export default function ExpenseTracker() {
           {features.map((f) => (
             <div key={f.title}>
               <f.icon size={18} strokeWidth={1.5} />
-              <h4>{f.title}</h4>
+              <h3>{f.title}</h3>
               <p>{f.desc}</p>
             </div>
           ))}
@@ -158,7 +159,7 @@ export default function ExpenseTracker() {
             {analytics.map((a) => (
               <div key={a.title}>
                 <a.icon size={18} strokeWidth={1.5} />
-                <h4>{a.title}</h4>
+                <h3>{a.title}</h3>
                 <p>{a.desc}</p>
               </div>
             ))}
@@ -183,7 +184,7 @@ export default function ExpenseTracker() {
           {signIn.map((s) => (
             <div key={s.title}>
               <s.icon size={18} strokeWidth={1.5} />
-              <h4>{s.title}</h4>
+              <h3>{s.title}</h3>
               <p>{s.desc}</p>
             </div>
           ))}
@@ -199,7 +200,7 @@ export default function ExpenseTracker() {
           {details.map((d) => (
             <div key={d.title}>
               <d.icon size={18} strokeWidth={1.5} />
-              <h4>{d.title}</h4>
+              <h3>{d.title}</h3>
               <p>{d.desc}</p>
             </div>
           ))}
@@ -212,7 +213,7 @@ export default function ExpenseTracker() {
           <p>Free with your Eternivity account, or try it as a guest</p>
         </div>
         <a href={url} target="_blank" rel="noopener noreferrer" className="btn-primary">
-          Open Expense Tracker <ArrowUpRight size={16} strokeWidth={1.5} />
+          Open Expense Tracker<span className="sr-only"> (opens in a new tab)</span> <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" />
         </a>
       </section>
     </div>
