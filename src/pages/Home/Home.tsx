@@ -141,7 +141,7 @@ export default function Home() {
           <h2 id="vault-title" tabIndex={-1}>We store your passwords. We can’t read them.</h2>
           <p>Password Vault encrypts everything on your device, with a key made from a master password only you know.</p>
         </div>
-        <VaultDemo between={spot(2, '/logo/password_vault.webp')} />
+        <VaultDemo between={spot(2, '/logo/password_vault.webp')} mark={<Mark src={vault.logo} beats={beats.vault} />} />
         {go(vault, false, 'Forget the master password and nobody can open the vault, so pick one you’ll remember.')}
       </section>
 
@@ -159,33 +159,37 @@ export default function Home() {
       </section>
 
       <section id="tasks" className={`${styles.chapter} ${styles.tasks}`} style={color('#2bbfa9')} aria-labelledby="tasks-title">
-        {spot(4, '/logo/task-reminder.webp', 0.05)}
         <div className={styles.words}>
           <h2 id="tasks-title" tabIndex={-1}>Write it down. Then forget it.</h2>
           <p>Task Reminder comes back to you on time, by email if the app is closed. Share a list with family, and start each day with what’s still open.</p>
-          <div className={demo.window} role="group" aria-label="Try Task Reminder">
-            {bar(tasks, 'tasks')}
-            <TasksDemo />
-          </div>
-          {go(tasks, false, 'Your list is on every device you sign in on.')}
         </div>
+        {spot(4, '/logo/task-reminder.webp', 0.05)}
+        <div className={demo.window} role="group" aria-label="Try Task Reminder">
+          {bar(tasks, 'tasks')}
+          <TasksDemo />
+        </div>
+        {go(tasks, false, 'Your list is on every device you sign in on.')}
       </section>
 
-      <section className={styles.one} aria-labelledby="account-title">
-        <h2 id="account-title">One sign-in opens all four</h2>
-        <p>{isAuthenticated
-          ? 'Every app already knows you. Sign out of one and you’re signed out of all of them in this browser.'
-          : 'Sign in here and every app already knows you. Sign out, and you’re signed out of all of them in this browser.'}</p>
-        <AccountDemo signedIn={isAuthenticated} />
-        <div className={styles.facts}>
-          {facts.map((f) => (
-            <div key={f.title}>
-              <h3>{f.title}</h3>
-              <p>{f.text}</p>
-            </div>
-          ))}
+      <section className={`${styles.chapter} ${styles.one}`} aria-labelledby="account-title">
+        <div className={styles.words}>
+          <h2 id="account-title">One sign-in opens all four</h2>
+          <p>{isAuthenticated
+            ? 'Every app already knows you. Sign out of one and you’re signed out of all of them in this browser.'
+            : 'Sign in here and every app already knows you. Sign out, and you’re signed out of all of them in this browser.'}</p>
         </div>
+        {spot(0, '/logo.webp', -0.06)}
+        <AccountDemo signedIn={isAuthenticated} />
       </section>
+
+      <div className={styles.facts}>
+        {facts.map((f) => (
+          <div key={f.title}>
+            <h3>{f.title}</h3>
+            <p>{f.text}</p>
+          </div>
+        ))}
+      </div>
 
       <section className={styles.asked} aria-labelledby="asked-title">
         <h2 id="asked-title">Good to know</h2>

@@ -6,7 +6,7 @@ import d from './Demo.module.css'
 const text = (b: Uint8Array) => btoa(String.fromCharCode(...b))
 
 /** Really encrypts what is typed, with a throwaway key made on this page, and shows what a server would get. */
-export default function VaultDemo({ between }: { between: React.ReactNode }) {
+export default function VaultDemo({ between, mark }: { between: React.ReactNode; mark: React.ReactNode }) {
   const [secret, setSecret] = useState('river-lamp-91')
   const [sealed, setSealed] = useState('')
   const [opened, setOpened] = useState<string | null>(null)
@@ -62,6 +62,7 @@ export default function VaultDemo({ between }: { between: React.ReactNode }) {
       </div>
       <div className={d.middle}>
         {between}
+        <span className={d.mark}>{mark}</span>
         <button type="button" className={d.action} onClick={toggle} disabled={!works}>
           {open
             ? <><Lock size={16} strokeWidth={2} aria-hidden="true" /> Lock it again</>

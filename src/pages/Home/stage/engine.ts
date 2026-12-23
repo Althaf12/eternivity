@@ -7,7 +7,15 @@ const listeners = new Set<(b: Beat) => void>()
 export const play = (b: Beat) => listeners.forEach((l) => l(b))
 export const listen = (l: (b: Beat) => void) => { listeners.add(l); return () => { listeners.delete(l) } }
 
-interface Stop { x: number; y: number; size: number; turn: number; reed: number; logo: number }
+interface Stop {
+  x: number; y: number; size: number; turn: number; reed: number; logo: number
+  /** Stays in view beside its section, and changes into the next logo there. */
+  pinned: boolean
+  /** Top of its section, and the range its middle may take on the page. */
+  top: number; low: number; high: number
+  /** Middle of the logo before it on the page. */
+  before: number
+}
 interface Spring { v: number; to: number; s: number }
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
@@ -15,8 +23,9 @@ const ease = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 
 /**
- * Paints the scene behind the home page. Each [data-stage] element marks where a logo belongs; between two of them
- * the pieces travel and turn into the next logo. It only draws when something moved, so a page at rest costs nothing.
+ * Paints the scene behind the home page. Each [data-stage] element marks where a logo belongs, and scrolling turns one
+ * logo into the next. Where the styles make its place sticky the logo stays in view and changes there; on phones each
+ * one rises into its place still as the logo before it, and changes on the way up. It only draws when something moved, so a page at rest costs nothing.
  * Returns null when the browser has no WebGL; the page then shows plain pictures instead.
  */
 export function start(canvas: HTMLCanvasElement, root: HTMLElement, onReady: () => void) {
@@ -54,6 +63,7 @@ export function start(canvas: HTMLCanvasElement, root: HTMLElement, onReady: () 
   let W = 0
   let H = 0
   let narrow = false
+  let end = 0
   let frame = 0
   let last = 0
   let slow = 0
@@ -88,6 +98,18 @@ export function start(canvas: HTMLCanvasElement, root: HTMLElement, onReady: () 
   }
   picture.src = '/scene/pieces.webp'
 
+  /** Middle of a logo on the screen. */
+  const height = (s: Stop, scroll: number) => Math.min(s.high, Math.max(s.low, scroll + H * 0.54)) - scroll
+
+  /** How far a logo has formed: 0 when its section, or the logo itself, comes up the screen; 1 when it is in place. */
+  const begun = (s: Stop, scroll: number) => {
+    if (s.pinned) return (H * 0.84 - (s.top - scroll)) / (H * 0.46)
+    // As it comes into view, or once the logo before it is out of the way
+    const from = Math.max(H * 0.8, Math.min(H + s.size * 0.4, s.y - s.before + H * 0.08))
+    const to = Math.max(H * 0.5, s.y - end)
+    return (from - (s.y - scroll)) / Math.max(1, from - to)
+  }
+
   const measure = () => {
     W = canvas.clientWidth
     H = canvas.clientHeight
@@ -97,11 +119,23 @@ export function start(canvas: HTMLCanvasElement, root: HTMLElement, onReady: () 
     gl.viewport(0, 0, canvas.width, canvas.height)
     stops = Array.from(root.querySelectorAll<HTMLElement>('[data-stage]')).map((el) => {
       const r = el.getBoundingClientRect()
+      const s = (el.closest('section') ?? el).getBoundingClientRect()
+      const y = r.top + r.height / 2 + window.scrollY
+      const pinned = getComputedStyle(el).position === 'sticky'
+      const top = s.top + window.scrollY
       return {
-        x: r.left + r.width / 2, y: r.top + r.height / 2 + window.scrollY, size: r.width,
+        x: r.left + r.width / 2, y, size: r.width, pinned, top, before: -Infinity,
+        low: pinned ? top + r.width * 0.62 : y, high: pinned ? top + s.height - r.width * 0.56 : y,
         turn: Number(el.dataset.turn ?? 0), reed: Number(el.dataset.reed ?? 0), logo: Number(el.dataset.stage),
       }
     })
+    // Neighbours that both stay in view share one place, so the logo never leaves it while it changes
+    stops.forEach((s, n) => {
+      if (n) s.before = stops[n - 1].y
+      if (s.pinned && stops[n - 1]?.pinned) s.low = -Infinity
+      if (s.pinned && stops[n + 1]?.pinned) s.high = Infinity
+    })
+    end = document.documentElement.scrollHeight - window.innerHeight
     wake()
   }
 
@@ -141,34 +175,37 @@ export function start(canvas: HTMLCanvasElement, root: HTMLElement, onReady: () 
     if (Math.abs(pointer.tx - pointer.x) + Math.abs(pointer.ty - pointer.y) > 0.002) moving = true
 
     const scroll = window.scrollY
-    const focus = scroll + H * 0.5
+    // The logo being made is the last one whose turn has begun
     let i = 0
-    while (i < stops.length - 2 && focus > stops[i + 1].y) i++
-    const a = stops[i]
-    const b = stops[i + 1] ?? a
-    const way = b === a ? 0 : clamp((focus - a.y) / (b.y - a.y))
-
-    // Where the next logo stands straight below, the pieces travel there. Otherwise they leave with their own section
-    // and gather again in the next one, so they never cross the words in between
-    const travels = !still.matches && Math.abs(a.x - b.x) < W * 0.2 && !narrow
-    let go = ease(0.2, 0.8, way)
-    let turnInto = ease(0.24, 0.8, way)
-    let show = 1
-    if (!travels) {
-      go = way < 0.5 ? 0 : 1
-      turnInto = still.matches ? go : ease(0.5, 0.88, way)
-      show = way < 0.5 ? 1 - ease(0.36, 0.5, way) : ease(0.5, 0.6, way)
+    let way = 1
+    for (let n = 1; n < stops.length; n++) {
+      const w = begun(stops[n], scroll)
+      if (w <= 0) break
+      i = n
+      way = Math.min(1, w)
     }
+    const b = stops[i]
+    const a = stops[i - 1] ?? b
+    const held = b.pinned
+
+    let go = held ? ease(0, 0.9, way) : 1
+    let turnInto = clamp((way - 0.05) / 0.9)
+    let show = 1
+    if (still.matches) turnInto = go = way < 0.5 && held ? 0 : 1
+    if (!held && i) show = ease(0, 0.12, way)
+    // One about to hand over to a logo further down the page leaves before that one comes into view
+    const after = stops[i + 1]
+    if (after && !after.pinned) show *= 1 - ease(-0.2, -0.02, begun(after, scroll))
     // The light sweeps across once when the page opens
     const age = still.matches ? 1 : clamp((now - born) / 2400)
     if (age < 1) moving = true
     const sweep = Math.pow(1 - age, 3)
-    const reed = mix(a.reed, b.reed, travels ? ease(0.12, 0.5, way) : go)
+    const reed = still.matches ? mix(a.reed, b.reed, go) : mix(a.reed, b.reed, ease(0.05, 0.5, way))
     const size = mix(a.size, b.size, go)
 
     gl.uniform2f(u.res, canvas.width, canvas.height)
     gl.uniform1f(u.px, canvas.width / W)
-    gl.uniform2f(u.at, mix(a.x, b.x, go), mix(a.y, b.y, go) - scroll)
+    gl.uniform2f(u.at, mix(a.x, b.x, go), mix(height(a, scroll), height(b, scroll), go))
     gl.uniform1f(u.size, size)
     gl.uniform1f(u.turn, mix(a.turn, b.turn, go) + sweep * 0.12)
     gl.uniform2f(u.tilt, pointer.x * 0.12, pointer.y * 0.12)
@@ -176,7 +213,7 @@ export function start(canvas: HTMLCanvasElement, root: HTMLElement, onReady: () 
     gl.uniform1f(u.reed, reed)
     gl.uniform1f(u.flute, clamp(W * 0.0215, 20, 44))
     if (narrow) gl.uniform4f(u.veil, 0, 0, 0, 0)
-    else gl.uniform4f(u.veil, mix(0.36, -1, 1 - reed), mix(0.62, 0.001, 1 - reed), 0, 0)
+    else gl.uniform4f(u.veil, 0.36, 0.62, 0, 0)
     gl.uniform1f(u.show, show * ease(0, 0.35, still.matches ? 1 : (now - born) / 1400))
     gl.uniform1i(u.from, a.logo)
     gl.uniform1i(u.to, b.logo)

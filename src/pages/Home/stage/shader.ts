@@ -135,17 +135,17 @@ void main(){
       float sa = shown(from, i), sb = shown(to, i);
       if (sa + sb < .5) continue;
 
-      /* Out along its own spoke, small, then back in as part of the next logo */
+      /* Swings out and round, then settles as part of the next logo */
       float spoke = fi * 1.2566 + 2.4;
-      vec2 o = mix(middle(from, i), middle(to, i), m) + vec2(cos(spoke), sin(spoke)) * mid * .3;
+      vec2 o = rot(mid * .5) * mix(middle(from, i), middle(to, i), m) * (1. + mid * .2) + vec2(cos(spoke), sin(spoke)) * mid * .14;
       if (i == 0) o.y += seat * ((from == 2 ? 1. - m : 0.) + (to == 2 ? m : 0.));
-      float scale = mix(sa, sb, smoothstep(.2, .8, m)) * (1. - .5 * mid) * (1. + k.w);
+      float scale = mix(sa, sb, smoothstep(.2, .8, m)) * (1. - .24 * mid) * (1. + k.w);
       if (scale < .03) continue;
       vec2 p = rot(-(k.z + mid * (fi - 2.) * .5)) * (q - o - k.xy) / scale;
       if (dot(p, p) > .5) continue;
 
       /* A tucked-away piece keeps the shape it has in the other logo */
-      float w = sa < .5 ? 1. : sb < .5 ? 0. : smoothstep(.36, .64, m);
+      float w = sa < .5 ? 1. : sb < .5 ? 0. : smoothstep(.2, .8, m);
       float d = w <= 0. ? piece(from, i, p) : w >= 1. ? piece(to, i, p) : mix(piece(from, i, p), piece(to, i, p), w);
       vec2 ps = p - vec2(.008, .035);
       float sh = w <= 0. ? piece(from, i, ps) : w >= 1. ? piece(to, i, ps) : mix(piece(from, i, ps), piece(to, i, ps), w);
