@@ -40,7 +40,7 @@ const questions = [
   { q: 'Can I look around without an account?', a: <>Yes, in Expense Tracker and Cricket Scorer, which both have a guest mode. Password Vault and Task Reminder keep things for you between visits, so they need an account.</> },
   { q: 'What if I forget my master password?', a: <>Then nobody can open the vault, including us. That is the price of keeping it private. Your Eternivity password is a separate one, and that you can reset.</> },
   { q: 'Can I score a match with no signal?', a: <>Yes. Open Cricket Scorer before you leave for the ground. Every ball is kept on your phone and sent when you are back online.</> },
-  { q: 'What do you do with my data?', a: <>We use it to run the apps for you, and we do not sell it. You can ask for a copy, or for everything to be deleted. The <Link to="/privacy">privacy policy</Link> says what is kept and who runs Eternivity.</> },
+  { q: 'What do you do with my data?', a: <>We use it to run the apps for you, and we do not sell it. You can ask for a copy, and delete your account in all four apps from your account page. The <Link to="/privacy">privacy policy</Link> says what is kept and who runs Eternivity.</> },
 ]
 
 export default function Home() {
