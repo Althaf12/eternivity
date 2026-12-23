@@ -58,6 +58,14 @@ const sections: LegalSection[] = [
           </li>
         </ul>
 
+        <h3 id="voice">If you speak instead of type</h3>
+        <p>
+          Expense Tracker and Task Reminder can fill in an entry from what you say. We never receive or store your
+          audio, only the text you choose to save. Where your device supports it, speech is turned into text on the
+          device. Otherwise your browser’s or phone’s speech service, such as Google’s, Apple’s or Microsoft’s, may
+          receive the audio under its own privacy policy. We ask before using that service.
+        </p>
+
         <h3>What arrives by itself</h3>
         <ul>
           <li><strong>Server records:</strong> IP address, time and errors, used to run the service and to slow down password guessing.</li>
