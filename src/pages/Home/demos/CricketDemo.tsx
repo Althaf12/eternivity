@@ -1,5 +1,6 @@
-import React, { useState } from 'react'
-import { Radio, RotateCcw, Undo2 } from 'lucide-react'
+import React, { useEffect, useState } from 'react'
+import { ArrowUpRight, RotateCcw, Undo2 } from 'lucide-react'
+import { config } from '../../../config'
 import { play } from '../stage/engine'
 import d from './Demo.module.css'
 
@@ -50,40 +51,74 @@ export default function CricketDemo() {
     : !over ? `Lions need ${need} off ${left} ball${left === 1 ? '' : 's'}`
       : need === 1 ? 'Scores level. A super over decides it' : `Tigers won by ${need - 1} run${need === 2 ? '' : 's'}`
 
+  const said = over ? '' : s.over[s.over.length - 1]
+  const call = past.length === 1 ? '' : said === 'W' ? 'Out!' : said === 6 ? 'Six!' : said === 4 ? 'Four!' : ''
+
+  // The viewer's phone gets each ball a moment after it is scored
+  const [seen, setSeen] = useState({ s: opening, status: '' })
+  useEffect(() => {
+    const id = window.setTimeout(() => setSeen({ s, status }), 550)
+    return () => clearTimeout(id)
+  }, [s, status])
+
   const add = (ball: Ball) => {
     setPast((p) => [...p, bowl(p[p.length - 1], ball)])
     play(ball === 'W' ? 'wicket' : ball === 4 || ball === 6 ? 'boundary' : 'run')
   }
 
   return (
-    <>
-      <div className={d.top}>
-        <div>
-          <span className={d.label}>Lions, {overs(s.balls)} of 20 overs</span>
-          <div className={d.figure}>{s.runs}/{s.wickets}</div>
+    <div className={d.match}>
+      <div className={d.scorer}>
+        <div className={d.board}>
+          <div>
+            <span className={d.label}>Lions, {overs(s.balls)} of 20 overs</span>
+            <div className={d.big}>{s.runs}<span>/{s.wickets}</span></div>
+          </div>
+          <div className={d.batters}>
+            <span><b>{s.on.name}*</b> {s.on.runs} ({s.on.balls})</span>
+            <span>{s.off.name} {s.off.runs} ({s.off.balls})</span>
+          </div>
+          {call && <span key={past.length} className={d.call} data-ball={said} aria-hidden="true">{call}</span>}
         </div>
-        <div className={d.batters}>
-          <span><b>{s.on.name}*</b> {s.on.runs} ({s.on.balls})</span>
-          <span>{s.off.name} {s.off.runs} ({s.off.balls})</span>
+        <p className={`${d.need} ${over && need <= 0 ? d.won : ''}`} aria-live="polite">{status}</p>
+        <div className={d.over} role="img" aria-label={`This over: ${s.over.join(', ')}`}>
+          {s.over.map((b, i) => <span key={i} data-ball={b}>{b}</span>)}
         </div>
+        {over ? (
+          <div className={d.after}>
+            <a className={d.action} href={config.services.cricketScorer} target="_blank" rel="noopener noreferrer">
+              Score your own match<span className="sr-only"> (opens in a new tab)</span> <ArrowUpRight size={16} strokeWidth={2} aria-hidden="true" />
+            </a>
+            <button type="button" className={d.quietButton} onClick={() => setPast([opening])}>
+              <RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" /> Play the chase again
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className={d.pad}>
+              {pad.map((b) => (
+                <button key={b} type="button" onClick={() => add(b)} data-ball={b}>
+                  {b === 'Wd' ? 'Wide' : b === 'W' ? 'Out' : <>{b}<span className="sr-only"> run{b === 1 ? '' : 's'}</span></>}
+                </button>
+              ))}
+            </div>
+            <button type="button" className={d.quietButton} disabled={past.length === 1} onClick={() => setPast((p) => p.slice(0, -1))}>
+              <Undo2 size={16} strokeWidth={1.75} aria-hidden="true" /> Undo the last ball
+            </button>
+          </>
+        )}
       </div>
-      <p className={d.note} aria-live="polite"><strong>{status}</strong></p>
-      <div className={d.over} role="img" aria-label={`This over: ${s.over.join(', ')}`}>
-        {s.over.map((b, i) => <span key={i} data-ball={b}>{b}</span>)}
-      </div>
-      <div className={d.pad}>
-        {pad.map((b) => (
-          <button key={b} type="button" onClick={() => add(b)} disabled={over} data-ball={b}>
-            {b === 'Wd' ? 'Wide' : b === 'W' ? 'Out' : <>{b}<span className="sr-only"> run{b === 1 ? '' : 's'}</span></>}
-          </button>
-        ))}
-      </div>
-      <div className={d.foot}>
-        <span><Radio size={16} strokeWidth={1.75} aria-hidden="true" /> With the live link, everyone sees {s.runs}/{s.wickets}</span>
-        <button type="button" className={d.quietButton} disabled={past.length === 1} onClick={() => setPast((p) => (over ? [opening] : p.slice(0, -1)))}>
-          {over ? <><RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" /> Play again</> : <><Undo2 size={16} strokeWidth={1.75} aria-hidden="true" /> Undo</>}
-        </button>
-      </div>
-    </>
+      <figure className={d.viewer} aria-hidden="true">
+        <div className={d.phone}>
+          <span className={d.live}>Live</span>
+          <strong>{seen.s.runs}/{seen.s.wickets}</strong>
+          <span>{overs(seen.s.balls)} overs</span>
+          <p>{seen.status || status}</p>
+          <div className={d.over}>{seen.s.over.slice(-6).map((b, i) => <span key={i} data-ball={b}>{b}</span>)}</div>
+          <small>Lions chasing Tigers’ {MADE}</small>
+        </div>
+        <figcaption>What a friend sees on the live link</figcaption>
+      </figure>
+    </div>
   )
 }

@@ -4,6 +4,8 @@ import { play } from '../stage/engine'
 import d from './Demo.module.css'
 
 const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`
+/** What went out on each day so far, rent on the 1st; the visitor's own entries land on the last day. */
+const days = [18000, 420, 0, 1180, 640, 310, 0, 2150, 380, 0, 940, 260, 1500, 0, 720, 1090, 330, 0, 580, 1450, 0]
 const START = { balance: 55253, spent: { Rent: 18000, Groceries: 6420, 'Eating out': 2380, Travel: 3150 } as Record<string, number> }
 const choices = [
   { name: 'Vegetables', amount: 640, category: 'Groceries' },
@@ -48,7 +50,9 @@ export default function MoneyDemo() {
     balance += e.category ? -e.amount : e.amount
   }
   const total = Object.values(spent).reduce((a, b) => a + b, 0)
-  const most = Math.max(...Object.values(spent))
+  const today = added.reduce((sum, e) => sum + (e.category ? e.amount : 0), 0)
+  // Rent would flatten every other day, so columns grow with the square root
+  const tall = (n: number) => Math.min(1, Math.sqrt(n / 18000))
   const shown = useCountTo(balance)
   const show = (n: number) => (hidden ? '₹•••••' : inr(n))
   const last = added[added.length - 1]
@@ -72,15 +76,16 @@ export default function MoneyDemo() {
       <p className={d.note} aria-live="polite">
         {last ? `${last.name} ${last.category ? '−' : '+'}${hidden ? '₹•••' : inr(last.amount)}. ` : ''}Spent this month: {show(total)}
       </p>
-      <ul className={d.bars}>
-        {Object.entries(spent).map(([name, amount]) => (
-          <li key={name}>
-            <span>{name}</span>
-            <span>{show(amount)}</span>
-            <i><b style={{ transform: `scaleX(${amount / most})` }} /></i>
-          </li>
-        ))}
-      </ul>
+      <div className={d.month} aria-hidden="true">
+        {Array.from({ length: 31 }, (_, i) => {
+          const n = i < 21 ? days[i] : i === 21 ? today : 0
+          return <i key={i} className={i === 21 ? d.today : i > 21 ? d.later : undefined}><b style={{ transform: `scaleY(${tall(n)})` }} /></i>
+        })}
+        <span>1</span><span>Today</span><span>31</span>
+      </div>
+      <dl className={d.sums}>
+        {Object.entries(spent).map(([name, amount]) => <div key={name}><dt>{name}</dt><dd>{show(amount)}</dd></div>)}
+      </dl>
       <div className={d.chips}>
         {choices.map((c) => (
           <button key={c.name} type="button" onClick={() => add(c)}>

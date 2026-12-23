@@ -5,8 +5,9 @@ import { play } from '../stage/engine'
 import h from '../Home.module.css'
 
 /** One press lights every app, as one sign-in does. */
-export default function AccountDemo() {
-  const [inside, setInside] = useState(false)
+export default function AccountDemo({ signedIn }: { signedIn: boolean }) {
+  const [tried, setInside] = useState(false)
+  const inside = signedIn || tried
   return (
     <div className={`${h.account} ${inside ? h.inside : ''}`}>
       <ul>
@@ -18,11 +19,11 @@ export default function AccountDemo() {
           </li>
         ))}
       </ul>
-      <button type="button" className="btn-secondary" onClick={() => { setInside((v) => !v); play('earn') }}>
+      {!signedIn && <button type="button" className="btn-secondary" onClick={() => { setInside((v) => !v); play('earn') }}>
         {inside
           ? <><LogOut size={16} strokeWidth={1.75} aria-hidden="true" /> Sign out once</>
           : <><KeyRound size={16} strokeWidth={1.75} aria-hidden="true" /> Try it: sign in once</>}
-      </button>
+      </button>}
       <span className="sr-only" role="status">{inside ? 'Signed in to all four apps' : ''}</span>
     </div>
   )

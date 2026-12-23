@@ -1,9 +1,11 @@
 import React, { useCallback, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowDown, ArrowUpRight, ChevronDown } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Bell, ChevronDown, Lock } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { services } from '../../config/services'
 import Stage from './stage/Stage'
+import type { Beat } from './stage/engine'
+import Mark from './demos/Mark'
 import MoneyDemo from './demos/MoneyDemo'
 import VaultDemo from './demos/VaultDemo'
 import CricketDemo from './demos/CricketDemo'
@@ -12,46 +14,33 @@ import AccountDemo from './demos/AccountDemo'
 import demo from './demos/Demo.module.css'
 import styles from './Home.module.css'
 
-/** One chapter per app, in the order of `services`. `stage` is the logo's number in stage/shader.ts. */
-const chapters = [
-  {
-    id: 'money', stage: 1, color: '#8cc63a', art: '/logo/expense_tracker.webp', Demo: MoneyDemo,
-    title: 'Know where every rupee went',
-    text: 'Add what you earn and spend, plan the month’s bills, and see each category fill up. Bring in an HDFC statement as a PDF, or take everything out as Excel.',
-    guest: 'Try it as a guest first, with demo data and no account.',
-  },
-  {
-    id: 'vault', stage: 2, color: '#5b8cff', art: '/logo/password_vault.webp', Demo: VaultDemo,
-    title: 'Locked before it leaves your browser',
-    text: 'Each password is encrypted on your device with a key made from your master password. Our server only ever holds the scrambled version.',
-    guest: 'Only you know the master password. We can’t reset it, so pick one you’ll remember.',
-  },
-  {
-    id: 'cricket', stage: 3, color: '#ff6a5c', art: '/logo/cricket-scorer.webp', Demo: CricketDemo,
-    title: 'You score it, everyone follows it',
-    text: 'Tap each ball as it happens, from T5 to one-day matches. Free hits and super overs are worked out for you, and scoring carries on when the signal drops.',
-    guest: 'Score as a guest on your own phone. Sign in to share a live link.',
-  },
-  {
-    id: 'tasks', stage: 4, color: '#2bbfa9', art: '/logo/task-reminder.webp', Demo: TasksDemo,
-    title: 'Write it down once, then forget it',
-    text: 'Give a task a time and it comes back to you when it matters, with several reminders if one isn’t enough.',
-    guest: 'Your list follows you to every device you sign in on.',
-  },
+const [money, vault, cricket, tasks] = services
+const register = '/register?from=%2F'
+
+const beats: Record<string, Beat[]> = {
+  money: ['spend', 'earn'], vault: ['lock', 'unlock'], cricket: ['boundary', 'wicket'], tasks: ['ring'],
+}
+
+/** A glimpse of each app on the opening screen. */
+const glimpses = [
+  { id: 'money', app: money, inside: <><strong>₹55,253</strong><span>Balance this month</span></> },
+  { id: 'vault', app: vault, inside: <><strong className={styles.dots}>••••••••</strong><span><Lock size={14} strokeWidth={2} aria-hidden="true" /> Locked in your browser</span></> },
+  { id: 'cricket', app: cricket, inside: <><strong>142/6</strong><span>Lions need 17 off 9 balls</span></> },
+  { id: 'tasks', app: tasks, inside: <><strong className={styles.words2}>Call the bank</strong><span><Bell size={14} strokeWidth={2} aria-hidden="true" /> Today, 1:30 PM</span></> },
 ]
 
 const facts = [
-  { title: 'Free', text: 'All four apps, with nothing to pay and no card to enter' },
-  { title: 'No ads, no trackers', text: 'The only cookies are the ones that keep you signed in' },
-  { title: 'Two-step sign-in', text: 'Turn on a 6-digit code from your authenticator app for every app at once' },
-  { title: 'Nothing to install', text: 'Each app runs in the browser on your phone, tablet or computer' },
+  { title: 'Free', text: 'All four apps. There is nothing to pay and no card to enter' },
+  { title: 'No ads', text: 'And no advertising or tracking cookies. Visits are counted without cookies' },
+  { title: 'Two-step sign-in', text: 'Turn on a 6-digit code once and it guards all four apps' },
+  { title: 'Nothing to install', text: 'They run in the browser on your phone, tablet or computer' },
 ]
 
 const questions = [
-  { q: 'Do I need an account to look around?', a: <>No. Expense Tracker and Cricket Scorer both have a guest mode. Password Vault and Task Reminder need an account, because they keep things for you between visits.</> },
-  { q: 'What happens if I forget my master password?', a: <>Nobody can open the vault without it, including us. That is the price of keeping it private. Your Eternivity password is separate, and that one you can reset.</> },
+  { q: 'Can I look around without an account?', a: <>Yes, in Expense Tracker and Cricket Scorer, which both have a guest mode. Password Vault and Task Reminder keep things for you between visits, so they need an account.</> },
+  { q: 'What if I forget my master password?', a: <>Then nobody can open the vault, including us. That is the price of keeping it private. Your Eternivity password is a separate one, and that you can reset.</> },
   { q: 'Can I score a match with no signal?', a: <>Yes. Open Cricket Scorer before you leave for the ground. Every ball is kept on your phone and sent when you are back online.</> },
-  { q: 'What do you do with my data?', a: <>It is there to run the apps for you, and we do not sell it. You can ask for a copy or have it deleted from your account page. The <Link to="/privacy">privacy policy</Link> has the details.</> },
+  { q: 'What do you do with my data?', a: <>We use it to run the apps for you, and we do not sell it. You can ask for a copy, or for everything to be deleted. The <Link to="/privacy">privacy policy</Link> says what is kept and who runs Eternivity.</> },
 ]
 
 export default function Home() {
@@ -68,96 +57,134 @@ export default function Home() {
     target?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true })
   }
 
+  /** Where a logo belongs. A plain picture stands in until the scene runs. */
+  const spot = (logo: number, art: string, turn = 0) => (
+    <div className={styles.spot} data-stage={logo} data-turn={turn}>
+      {!drawn && <img src={art} alt="" width={420} height={420} loading="lazy" />}
+    </div>
+  )
+
+  const bar = (app: (typeof services)[number], id: string) => (
+    <div className={demo.bar}>
+      <Mark src={app.logo} beats={beats[id]} />
+      <strong>{app.name}</strong>
+      <span>Example, try it</span>
+    </div>
+  )
+
+  /** The way on: straight into the app for guests and members, an account first where the app needs one. */
+  const go = (app: (typeof services)[number], guest: boolean, note: string) => (
+    <div className={styles.go}>
+      {isAuthenticated || guest ? (
+        <a href={app.url} target="_blank" rel="noopener noreferrer" className="btn-primary">
+          {isAuthenticated ? `Open ${app.name}` : 'Use it now as a guest'}
+          <span className="sr-only"> (opens in a new tab)</span> <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
+        </a>
+      ) : (
+        <Link to={register} className="btn-primary">Create a free account</Link>
+      )}
+      <Link to={app.page} className="btn-secondary">See all it does<span className="sr-only">: {app.name}</span></Link>
+      {!isAuthenticated && <p>{note}</p>}
+    </div>
+  )
+
+  const color = (c: string) => ({ '--app': c }) as React.CSSProperties
+
   return (
-    <div className={`${styles.home} ${drawn ? styles.drawn : ''}`} ref={root}>
+    <div className={`${styles.home} ${isAuthenticated ? styles.member : ''}`} ref={root}>
       <Stage root={root} onReady={ready} />
 
       <section className={styles.hero}>
         <div className={styles.heroStage} data-stage="0" data-turn="-0.2" data-reed="1" />
         <div className={styles.heroText}>
-          <h1>Four small apps for everyday life</h1>
-          <p className={styles.lead}>
-            Track your money, lock away passwords, score a match and remember what’s due. One free account opens all
-            of them.
-          </p>
           {isAuthenticated ? (
-            <p className={styles.signedIn}>Signed in as {user?.username}. Pick an app to open it.</p>
+            <>
+              <h1>Welcome back, {user?.username}</h1>
+              <p className={styles.lead}>You’re signed in to all four. Pick one to open it.</p>
+            </>
           ) : (
-            <div className={styles.actions}>
-              <Link to="/register?from=%2F" className="btn-primary">Create a free account</Link>
-              <a href="#money" className="btn-secondary" onClick={(e) => jump(e, 'money')}>Try them on this page</a>
-            </div>
+            <>
+              <h1><span>Your money, passwords, cricket and to-dos. </span><span>One free account.</span></h1>
+              <p className={styles.lead}>Four apps that run in your browser. Try each one right here, before you sign up.</p>
+              <div className={styles.actions}>
+                <Link to={register} className="btn-primary">Create a free account</Link>
+                <a href="#money" className="btn-secondary" onClick={(e) => jump(e, 'money')}>Try them first <ArrowDown size={16} strokeWidth={1.75} aria-hidden="true" /></a>
+              </div>
+            </>
           )}
         </div>
-        <nav className={styles.launcher} aria-label="The apps">
-          {services.map((s, i) => {
-            const inner = (
-              <>
-                <img src={s.logo} alt="" width={40} height={40} />
-                <span><strong>{s.name}</strong><small>{s.summary}</small></span>
-                {isAuthenticated
-                  ? <ArrowUpRight size={18} strokeWidth={1.75} aria-hidden="true" />
-                  : <ArrowDown size={18} strokeWidth={1.75} aria-hidden="true" />}
-              </>
-            )
+        <nav className={styles.glimpses} aria-label="The apps">
+          {glimpses.map((g) => {
+            const inner = <><b><img src={g.app.logo} alt="" width={32} height={32} />{g.app.name}{isAuthenticated && <ArrowUpRight size={18} strokeWidth={1.75} aria-hidden="true" />}</b>{!isAuthenticated ? g.inside : <span>{g.app.summary}</span>}</>
             return isAuthenticated
-              ? <a key={s.name} href={s.url} target="_blank" rel="noopener noreferrer">{inner}<span className="sr-only"> (opens in a new tab)</span></a>
-              : <a key={s.name} href={`#${chapters[i].id}`} onClick={(e) => jump(e, chapters[i].id)}>{inner}</a>
+              ? <a key={g.id} href={g.app.url} target="_blank" rel="noopener noreferrer">{inner}<span className="sr-only"> (opens in a new tab)</span></a>
+              : <a key={g.id} href={`#${g.id}`} onClick={(e) => jump(e, g.id)}>{inner}</a>
           })}
         </nav>
       </section>
 
-      {services.map((s, i) => {
-        const c = chapters[i]
-        return (
-          <section
-            key={c.id} id={c.id} aria-labelledby={`${c.id}-title`}
-            className={`${styles.chapter} ${i % 2 ? styles.flip : ''}`} style={{ '--app': c.color } as React.CSSProperties}
-          >
-            <div className={styles.stageSpot}>
-              <div className={styles.stageBox} data-stage={c.stage} data-turn={i % 2 ? 0.06 : -0.06}>
-                {!drawn && <img src={c.art} alt="" width={420} height={420} loading="lazy" />}
-              </div>
-            </div>
-            <div className={styles.words}>
-              <h2 id={`${c.id}-title`} tabIndex={-1}>{c.title}</h2>
-              <p>{c.text}</p>
-              <div className={demo.window} role="group" aria-label={`Try ${s.name}`}>
-                <div className={demo.bar}>
-                  <img src={s.logo} alt="" width={24} height={24} loading="lazy" />
-                  <strong>{s.name}</strong>
-                  <span>Example, try it</span>
-                </div>
-                <c.Demo />
-              </div>
-              <div className={styles.go}>
-                <a href={s.url} target="_blank" rel="noopener noreferrer" className="btn-primary">
-                  Open {s.name}<span className="sr-only"> (opens in a new tab)</span> <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
-                </a>
-                <Link to={s.page} className="btn-secondary">See all it does<span className="sr-only">: {s.name}</span></Link>
-              </div>
-              <p className={styles.guest}>{c.guest}</p>
-            </div>
-          </section>
-        )
-      })}
-
-      <section className={styles.one} aria-labelledby="account-title">
-        <div className={styles.oneBox} data-stage="0" data-turn="0">
-          {!drawn && <img src="/logo/logo.webp" alt="" width={320} height={320} loading="lazy" />}
+      <section id="money" className={`${styles.chapter} ${styles.money}`} style={color('#8cc63a')} aria-labelledby="money-title">
+        <div className={styles.words}>
+          <h2 id="money-title" tabIndex={-1}>Know where every rupee went</h2>
+          <p>Add what you earn and spend, and watch the month fill up. Plan bills ahead, bring in an HDFC statement as a PDF, or take it all out as Excel.</p>
         </div>
-        <h2 id="account-title">One sign-in opens all four</h2>
-        <p>Sign in here and every app already knows you. Sign out, and you’re signed out of all of them in this browser.</p>
-        <AccountDemo />
+        {spot(1, '/logo/expense_tracker.webp', -0.07)}
+        <div className={demo.window} role="group" aria-label="Try Expense Tracker">
+          {bar(money, 'money')}
+          <MoneyDemo />
+        </div>
+        {go(money, true, 'Guest mode opens with demo data and is cleared when you close the tab.')}
       </section>
 
-      <section className={styles.facts} aria-label="What you can count on">
-        {facts.map((f) => (
-          <div key={f.title}>
-            <h3>{f.title}</h3>
-            <p>{f.text}</p>
+      <section id="vault" className={`${styles.chapter} ${styles.vault}`} style={color('#5b8cff')} aria-labelledby="vault-title">
+        <div className={styles.words}>
+          <h2 id="vault-title" tabIndex={-1}>We store your passwords. We can’t read them.</h2>
+          <p>Password Vault encrypts everything on your device, with a key made from a master password only you know.</p>
+        </div>
+        <VaultDemo between={spot(2, '/logo/password_vault.webp')} />
+        {go(vault, false, 'Forget the master password and nobody can open the vault, so pick one you’ll remember.')}
+      </section>
+
+      <section id="cricket" className={`${styles.chapter} ${styles.cricket}`} style={color('#ff6a5c')} aria-labelledby="cricket-title">
+        <div className={styles.words}>
+          <h2 id="cricket-title" tabIndex={-1}>You score. Everyone watches.</h2>
+          <p>Cricket Scorer works out free hits and super overs, and keeps going when the signal drops. Share one link and people follow every ball. Finish this chase:</p>
+        </div>
+        {spot(3, '/logo/cricket-scorer.webp', 0.06)}
+        <div className={demo.window} role="group" aria-label="Try Cricket Scorer">
+          {bar(cricket, 'cricket')}
+          <CricketDemo />
+        </div>
+        {go(cricket, true, 'Score as a guest on your own phone. Sign in to share a live link.')}
+      </section>
+
+      <section id="tasks" className={`${styles.chapter} ${styles.tasks}`} style={color('#2bbfa9')} aria-labelledby="tasks-title">
+        {spot(4, '/logo/task-reminder.webp', 0.05)}
+        <div className={styles.words}>
+          <h2 id="tasks-title" tabIndex={-1}>Write it down. Then forget it.</h2>
+          <p>Task Reminder comes back to you on time, by email if the app is closed. Share a list with family, and start each day with what’s still open.</p>
+          <div className={demo.window} role="group" aria-label="Try Task Reminder">
+            {bar(tasks, 'tasks')}
+            <TasksDemo />
           </div>
-        ))}
+          {go(tasks, false, 'Your list is on every device you sign in on.')}
+        </div>
+      </section>
+
+      <section className={styles.one} aria-labelledby="account-title">
+        <h2 id="account-title">One sign-in opens all four</h2>
+        <p>{isAuthenticated
+          ? 'Every app already knows you. Sign out of one and you’re signed out of all of them in this browser.'
+          : 'Sign in here and every app already knows you. Sign out, and you’re signed out of all of them in this browser.'}</p>
+        <AccountDemo signedIn={isAuthenticated} />
+        <div className={styles.facts}>
+          {facts.map((f) => (
+            <div key={f.title}>
+              <h3>{f.title}</h3>
+              <p>{f.text}</p>
+            </div>
+          ))}
+        </div>
       </section>
 
       <section className={styles.asked} aria-labelledby="asked-title">
@@ -174,8 +201,15 @@ export default function Home() {
 
       {!isAuthenticated && (
         <section className={styles.end}>
-          <h2>Start with whichever one you need today</h2>
-          <Link to="/register?from=%2F" className="btn-primary">Create a free account</Link>
+          <div className={styles.endText}>
+            <h2>Start with the one you need today</h2>
+            <p>The other three will be there when you want them.</p>
+            <div className={styles.actions}>
+              <Link to={register} className="btn-primary">Create a free account</Link>
+              <Link to="/login?from=%2F" className="btn-secondary">Sign in</Link>
+            </div>
+          </div>
+          <div className={styles.endStage} data-stage="0" data-turn="-0.2" data-reed="1" />
         </section>
       )}
     </div>

@@ -10,10 +10,8 @@ export default function Stage({ root, onReady }: { root: React.RefObject<HTMLEle
   useEffect(() => {
     if (!canvas.current || !root.current) return
     const el = canvas.current
-    const stop = start(el, root.current)
+    const stop = start(el, root.current, () => { setOn(true); onReady(true) })
     if (!stop) return
-    setOn(true)
-    onReady(true)
     const lost = (e: Event) => { e.preventDefault(); setOn(false); onReady(false) }
     el.addEventListener('webglcontextlost', lost)
     return () => {

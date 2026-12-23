@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Bell, Check } from 'lucide-react'
 import { play } from '../stage/engine'
 import d from './Demo.module.css'
 
 interface Task { id: number; title: string; when: string; late?: boolean; done?: boolean; due?: number }
-const WAIT = 5
+const WAIT = 8
+const MOST = 5
 
 export default function TasksDemo() {
   const [tasks, setTasks] = useState<Task[]>([
@@ -36,11 +38,10 @@ export default function TasksDemo() {
   const remind = (e: React.FormEvent) => {
     e.preventDefault()
     const name = title.trim()
-    if (!name || waiting) return
+    if (!name || waiting || tasks.length >= MOST) return
     setRinging(null)
     setLeft(WAIT)
-    // Three rows at most: the last one makes room for the new one
-    setTasks((l) => [...l.slice(0, 2), { id: Date.now(), title: name, when: '', due: Date.now() + WAIT * 1000 }])
+    setTasks((l) => [...l, { id: Date.now(), title: name, when: '', due: Date.now() + WAIT * 1000 }])
     setTitle('')
   }
   const finish = (id: number, done = true) => {
@@ -55,10 +56,11 @@ export default function TasksDemo() {
           <span className="sr-only">Something to do</span>
           <input type="text" value={title} maxLength={40} placeholder="Something to do" onChange={(e) => setTitle(e.target.value)} autoComplete="off" />
         </label>
-        <button type="submit" className={d.action} disabled={!title.trim() || !!waiting}>
+        <button type="submit" className={d.action} disabled={!title.trim() || !!waiting || tasks.length >= MOST}>
           <Bell size={16} strokeWidth={1.75} aria-hidden="true" /> Remind me in {WAIT} seconds
         </button>
       </form>
+      <p className={d.note} aria-live="off">{waiting ? `Set. Keep reading: it will find you in ${left} seconds.` : tasks.length >= MOST ? 'That’s a full list. Tick something off in the real one.' : 'Then keep scrolling. It will find you.'}</p>
       <ul className={d.tasks}>
         {tasks.map((t) => (
           <li key={t.id} className={t.done ? d.done : undefined}>
@@ -70,17 +72,21 @@ export default function TasksDemo() {
           </li>
         ))}
       </ul>
-      <div role="status" className={d.ringSpace}>
-        {ringing && (
-          <div className={d.ring}>
-            <Bell size={18} strokeWidth={1.75} aria-hidden="true" />
-            <strong>{ringing.title}</strong>
-            <button type="button" onClick={() => setRinging(null)}>Dismiss</button>
-            <button type="button" onClick={() => finish(ringing.id)}>Done</button>
-          </div>
-        )}
-        {!ringing && <p className={d.note}>A reminder stays on screen until you dismiss it or finish the task. What’s still open is emailed to you at 9 each morning.</p>}
-      </div>
+      {createPortal(
+        <div role="alert">
+          {ringing && (
+            <div className={d.ring}>
+              <Bell size={20} strokeWidth={1.75} aria-hidden="true" />
+              <span><small>Task Reminder, example</small><strong>{ringing.title}</strong></span>
+              <div>
+                <button type="button" onClick={() => setRinging(null)}>Dismiss</button>
+                <button type="button" onClick={() => finish(ringing.id)}>Done</button>
+              </div>
+            </div>
+          )}
+        </div>,
+        document.body,
+      )}
     </>
   )
 }

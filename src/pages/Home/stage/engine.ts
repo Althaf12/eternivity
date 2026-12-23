@@ -5,6 +5,7 @@ export type Beat = 'spend' | 'earn' | 'lock' | 'unlock' | 'run' | 'boundary' | '
 /** The mini apps tell the scene what just happened, so the logo beside them can react. */
 const listeners = new Set<(b: Beat) => void>()
 export const play = (b: Beat) => listeners.forEach((l) => l(b))
+export const listen = (l: (b: Beat) => void) => { listeners.add(l); return () => { listeners.delete(l) } }
 
 interface Stop { x: number; y: number; size: number; turn: number; reed: number; logo: number }
 interface Spring { v: number; to: number; s: number }
@@ -18,7 +19,7 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t
  * the pieces travel and turn into the next logo. It only draws when something moved, so a page at rest costs nothing.
  * Returns null when the browser has no WebGL; the page then shows plain pictures instead.
  */
-export function start(canvas: HTMLCanvasElement, root: HTMLElement) {
+export function start(canvas: HTMLCanvasElement, root: HTMLElement, onReady: () => void) {
   const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' })
   if (!gl) return null
   const build = (type: number, src: string) => {
@@ -44,7 +45,7 @@ export function start(canvas: HTMLCanvasElement, root: HTMLElement) {
   const at = (n: string) => gl.getUniformLocation(program, n)
   const u = {
     res: at('res'), px: at('px'), at: at('at'), size: at('size'), turn: at('turn'), tilt: at('tilt'), lamp: at('lamp'),
-    reed: at('reed'), flute: at('flute'), veil: at('veil'), show: at('show'), from: at('from'), to: at('to'), t: at('t'), kick: at('kick[0]'),
+    reed: at('reed'), flute: at('flute'), veil: at('veil'), show: at('show'), from: at('from'), to: at('to'), t: at('t'), kick: at('kick[0]'), seat: at('seat'),
   }
 
   const still = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -56,12 +57,36 @@ export function start(canvas: HTMLCanvasElement, root: HTMLElement) {
   let frame = 0
   let last = 0
   let slow = 0
-  const born = performance.now()
+  let born = 0
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 }
   // x, y, turn and scale of each of the five pieces
   const springs: Spring[] = Array.from({ length: 20 }, () => ({ v: 0, to: 0, s: 0 }))
   const kicks = new Float32Array(20)
   const timers = new Set<number>()
+  const seat: Spring = { v: 0.075, to: 0.075, s: 0 }
+
+  const picture = new Image()
+  picture.onload = () => {
+    // Sized for this screen, so small logos stay smooth
+    const small = document.createElement('canvas')
+    const scale = window.innerWidth <= 880 ? 0.5 : 1
+    small.width = picture.naturalWidth * scale
+    small.height = picture.naturalHeight * scale
+    const pen = small.getContext('2d')
+    if (!pen) return
+    pen.imageSmoothingQuality = 'high'
+    pen.drawImage(picture, 0, 0, small.width, small.height)
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, small)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+    born = performance.now()
+    onReady()
+    wake()
+  }
+  picture.src = '/scene/pieces.webp'
 
   const measure = () => {
     W = canvas.clientWidth
@@ -81,7 +106,7 @@ export function start(canvas: HTMLCanvasElement, root: HTMLElement) {
   }
 
   const wake = () => {
-    if (!frame) {
+    if (!frame && born) {
       last = 0
       frame = requestAnimationFrame(draw)
     }
@@ -102,14 +127,15 @@ export function start(canvas: HTMLCanvasElement, root: HTMLElement) {
     }
     let moving = false
 
-    for (let i = 0; i < 20; i++) {
-      const s = springs[i]
+    const swing = (s: Spring) => {
       s.s += ((s.to - s.v) * 190 - s.s * 13) * dt
       s.v += s.s * dt
       if (Math.abs(s.to - s.v) > 0.0004 || Math.abs(s.s) > 0.004) moving = true
       else { s.v = s.to; s.s = 0 }
-      kicks[i] = s.v
+      return s.v
     }
+    springs.forEach((s, i) => { kicks[i] = swing(s) })
+    gl.uniform1f(u.seat, swing(seat))
     pointer.x += (pointer.tx - pointer.x) * Math.min(1, dt * 6)
     pointer.y += (pointer.ty - pointer.y) * Math.min(1, dt * 6)
     if (Math.abs(pointer.tx - pointer.x) + Math.abs(pointer.ty - pointer.y) > 0.002) moving = true
@@ -122,35 +148,35 @@ export function start(canvas: HTMLCanvasElement, root: HTMLElement) {
     const b = stops[i + 1] ?? a
     const way = b === a ? 0 : clamp((focus - a.y) / (b.y - a.y))
 
-    // Wide screens: the logo glides from one place to the next. Phones: it leaves with its own section and re-forms in the next
-    let go = ease(0.3, 0.68, way)
-    let turnInto = go
+    // Where the next logo stands straight below, the pieces travel there. Otherwise they leave with their own section
+    // and gather again in the next one, so they never cross the words in between
+    const travels = !still.matches && Math.abs(a.x - b.x) < W * 0.2 && !narrow
+    let go = ease(0.2, 0.8, way)
+    let turnInto = ease(0.24, 0.8, way)
     let show = 1
-    if (narrow || still.matches) {
+    if (!travels) {
       go = way < 0.5 ? 0 : 1
-      turnInto = still.matches ? go : ease(0.5, 0.86, way)
-      show = way < 0.5 ? 1 - ease(0.34, 0.48, way) : ease(0.5, 0.62, way)
+      turnInto = still.matches ? go : ease(0.5, 0.88, way)
+      show = way < 0.5 ? 1 - ease(0.36, 0.5, way) : ease(0.5, 0.6, way)
     }
     // The light sweeps across once when the page opens
     const age = still.matches ? 1 : clamp((now - born) / 2400)
     if (age < 1) moving = true
     const sweep = Math.pow(1 - age, 3)
-    const reed = mix(a.reed, b.reed, narrow ? (way < 0.5 ? 0 : 1) : ease(0.12, 0.6, way))
-    // On the way across it draws back, small enough to pass between two chapters without covering their words
-    const away = narrow || still.matches ? 0 : Math.sin(go * Math.PI)
-    const size = mix(a.size, b.size, go) * (1 - away * 0.5)
+    const reed = mix(a.reed, b.reed, travels ? ease(0.12, 0.5, way) : go)
+    const size = mix(a.size, b.size, go)
 
     gl.uniform2f(u.res, canvas.width, canvas.height)
     gl.uniform1f(u.px, canvas.width / W)
     gl.uniform2f(u.at, mix(a.x, b.x, go), mix(a.y, b.y, go) - scroll)
     gl.uniform1f(u.size, size)
     gl.uniform1f(u.turn, mix(a.turn, b.turn, go) + sweep * 0.12)
-    gl.uniform2f(u.tilt, pointer.x * 0.13, pointer.y * 0.13)
-    gl.uniform2f(u.lamp, -pointer.x * 0.16 - sweep * 0.9, -pointer.y * 0.12 + sweep * 0.25)
+    gl.uniform2f(u.tilt, pointer.x * 0.12, pointer.y * 0.12)
+    gl.uniform2f(u.lamp, -pointer.x * 0.3 - sweep * 0.9, -pointer.y * 0.24 + sweep * 0.25)
     gl.uniform1f(u.reed, reed)
     gl.uniform1f(u.flute, clamp(W * 0.0215, 20, 44))
     if (narrow) gl.uniform4f(u.veil, 0, 0, 0, 0)
-    else gl.uniform4f(u.veil, mix(0.34, -1, 1 - reed), mix(0.6, 0.001, 1 - reed), 0, 0)
+    else gl.uniform4f(u.veil, mix(0.36, -1, 1 - reed), mix(0.62, 0.001, 1 - reed), 0, 0)
     gl.uniform1f(u.show, show * ease(0, 0.35, still.matches ? 1 : (now - born) / 1400))
     gl.uniform1i(u.from, a.logo)
     gl.uniform1i(u.to, b.logo)
@@ -172,11 +198,15 @@ export function start(canvas: HTMLCanvasElement, root: HTMLElement) {
   }
 
   const beat = (b: Beat) => {
-    if (still.matches) return
-    if (b === 'spend') { hit(1, 0, -1.3, 0.5); hit(0, 0.5, 0, 0, -1.6) }
-    if (b === 'earn') { hit(1, 0, -2.1, -0.8); hit(0, 0, 0, 0, 2.6); [2, 3, 4].forEach((p) => hit(p, 0, 0.3, 0, 0.5)) }
-    if (b === 'unlock') set(0, 0.0, -0.1, 0)
-    if (b === 'lock') { set(0); [1, 2, 3, 4].forEach((p) => hit(p, 0, 0.45)) }
+    if (still.matches) {
+      // No movement, but the padlock still shows whether it is open
+      if (b === 'lock' || b === 'unlock') { seat.v = seat.to = b === 'lock' ? 0.075 : -0.07; wake() }
+      return
+    }
+    if (b === 'spend') { hit(1, 0, -1.3, 0.5); hit(0, 0.6, 0, 0, -1.6) }
+    if (b === 'earn') { hit(1, 0, -2.1, -0.8); hit(0, 0, 0, 0, 2.6); hit(2, 0, 0.3, 0, 0.5) }
+    if (b === 'unlock') { seat.to = -0.07; hit(0, 0, 0, 0.9) }
+    if (b === 'lock') { seat.to = 0.075; hit(2, 0, 0.5) }
     if (b === 'run') hit(1, -0.5, -1.7, 4)
     if (b === 'boundary') { hit(1, 1.5, -3.2, 9); hit(0, 0, 0.7, 1.4) }
     if (b === 'wicket') {
@@ -190,7 +220,7 @@ export function start(canvas: HTMLCanvasElement, root: HTMLElement) {
     if (b === 'ring') {
       [0, 260, 520].forEach((ms, n) => later(ms, () => {
         const way = n % 2 ? -1 : 1
-        ;[1, 2, 3, 4].forEach((p) => hit(p, 0, 0, way * 3.4))
+        hit(2, 0, 0, way * 3.4)
         hit(0, way * -2.4, 0, way * 2)
       }))
     }
@@ -213,6 +243,8 @@ export function start(canvas: HTMLCanvasElement, root: HTMLElement) {
   measure()
 
   return () => {
+    picture.onload = null
+    born = 0
     cancelAnimationFrame(frame)
     timers.forEach((id) => clearTimeout(id))
     watch.disconnect()

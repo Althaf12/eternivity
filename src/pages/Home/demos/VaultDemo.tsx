@@ -6,7 +6,7 @@ import d from './Demo.module.css'
 const text = (b: Uint8Array) => btoa(String.fromCharCode(...b))
 
 /** Really encrypts what is typed, with a throwaway key made on this page, and shows what a server would get. */
-export default function VaultDemo() {
+export default function VaultDemo({ between }: { between: React.ReactNode }) {
   const [secret, setSecret] = useState('river-lamp-91')
   const [sealed, setSealed] = useState('')
   const [opened, setOpened] = useState<string | null>(null)
@@ -46,30 +46,35 @@ export default function VaultDemo() {
     play('unlock')
   }
 
+  const open = opened !== null
   return (
-    <>
-      <label className={d.field}>
-        <span className={d.label}>Type a made-up password</span>
-        <input
-          type="text" value={secret} maxLength={40} onChange={(e) => change(e.target.value)}
-          autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} data-1p-ignore data-lpignore="true"
-        />
-      </label>
-      <div className={d.sealed}>
-        <span className={d.label}>{opened === null ? 'What our server would keep' : 'Opened with your key'}</span>
-        <code className={opened === null ? undefined : d.open}>
-          {!works ? 'Your browser can’t encrypt on this address' : opened === null ? sealed || '…' : opened || '(empty)'}
-        </code>
+    <div className={d.sides}>
+      <div className={d.half}>
+        <h3>You see</h3>
+        <label className={d.field}>
+          <span className={d.label}>Type a made-up password</span>
+          <input
+            type="text" value={secret} maxLength={32} onChange={(e) => change(e.target.value)}
+            autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} data-1p-ignore data-lpignore="true"
+          />
+        </label>
+        <p className={d.note}>It is encrypted here, on this page, with AES-256-GCM: the method the vault uses. Nothing you type is sent or saved.</p>
       </div>
-      <button type="button" className={d.action} onClick={toggle} disabled={!works}>
-        {opened === null
-          ? <><LockOpen size={16} strokeWidth={1.75} aria-hidden="true" /> Open it with the key</>
-          : <><Lock size={16} strokeWidth={1.75} aria-hidden="true" /> Lock it again</>}
-      </button>
-      <p className={d.note}>
-        Encrypted just now, on this page, with AES-256-GCM: the method the vault uses. Nothing you type here is sent
-        or saved.
-      </p>
-    </>
+      <div className={d.middle}>
+        {between}
+        <button type="button" className={d.action} onClick={toggle} disabled={!works}>
+          {open
+            ? <><Lock size={16} strokeWidth={2} aria-hidden="true" /> Lock it again</>
+            : <><LockOpen size={16} strokeWidth={2} aria-hidden="true" /> Open it with your key</>}
+        </button>
+      </div>
+      <div className={d.half}>
+        <h3>{open ? 'You get back' : 'We keep'}</h3>
+        <code className={`${d.sealed} ${open ? d.open : ''}`}>
+          {!works ? 'Your browser can’t encrypt on this address' : open ? opened || '(empty)' : sealed || '…'}
+        </code>
+        <p className={d.note}>{open ? 'Only the key on your side could do that. We never have it.' : 'Without your key this is noise, to us and to anyone who breaks in.'}</p>
+      </div>
+    </div>
   )
 }

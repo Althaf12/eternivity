@@ -1,5 +1,7 @@
 /**
- * Draws one logo made of moulded pieces, lit from above, optionally behind reeded glass.
+ * Draws one logo as separate moulded pieces, optionally behind reeded glass. The pieces are cut from the real logo
+ * artwork (public/scene/pieces.webp), so at rest the picture is the logo itself; the shapes below only say where each
+ * piece ends, which lets them move, react and turn into one another.
  * Every logo is described with five pieces in a box one unit wide (y points down), so any logo can turn into
  * any other: piece 0 is always the gold one. A logo with fewer pieces lays the spare ones exactly on top of
  * each other.
@@ -22,6 +24,8 @@ uniform float show;      // overall strength
 uniform int from, to;
 uniform float t;         // 0 = from, 1 = to
 uniform vec4 kick[5];    // each piece's own move: x, y, turn, scale
+uniform float seat;      // how far the padlock's shackle is pushed in
+uniform sampler2D pieces;
 
 const vec3 BG = vec3(.0314, .0471, .102);
 
@@ -81,10 +85,18 @@ vec3 paint(int logo, int i){
   if (logo == 3) return vec3(.93, .17, .12);
   return vec3(.05, .67, .59);
 }
-/* Rounded edge: how far in the piece turns flat */
-float edge(int logo, int i){
-  if (logo == 3) return i == 1 ? .1685 : i == 0 ? .075 : .07;
-  return i == 0 ? .085 : .062;
+/* A logo with fewer than five pieces tucks the spare ones away behind its body */
+float shown(int logo, int i){
+  if (i == 0 || i == 2 || logo == 3) return 1.;
+  if (logo == 0) return i == 4 ? 0. : 1.;
+  return logo == 1 && i == 1 ? 1. : 0.;
+}
+/* The logos themselves, three to a row; rgb comes multiplied by alpha */
+vec4 art(int logo, vec2 p){
+  float n = float(logo);
+  float row = n > 2.5 ? 1. : 0.;
+  vec2 cell = clamp(p + .5, .002, .998);
+  return texture2D(pieces, (cell + vec2(n - row * 3., row)) / vec2(3., 2.));
 }
 
 float softbox(vec2 p, vec2 b, float s){ vec2 d = abs(p) - b; return smoothstep(s, -s, max(d.x, d.y)); }
@@ -109,95 +121,58 @@ void main(){
   float g2 = exp(-6. * dot(q + vec2(.3, .05), q + vec2(.3, .05)));
   col += (wash * g1 * .17 + gold * g2 * .07);
 
-  if (far < 1.15) {
+  if (far < 1.3) {
     q = rot(-turn) * q;
     q /= 1. + dot(q, tilt);                                      // leans in perspective
-    float soft = mix(1.1, 3.4, reed) / size;
-    float busy = sin(t * 3.14159);
+    float soft = mix(.9, 2.4, reed) / size;
 
     for (int n = 0; n < 5; n++) {
-      int i = n == 0 ? 2 : n == 1 ? 3 : n == 2 ? 4 : n == 3 ? 1 : 0;
+      int i = n == 0 ? 1 : n == 1 ? 3 : n == 2 ? 4 : n == 3 ? 0 : 2;
       vec4 k = i == 0 ? kick[0] : i == 1 ? kick[1] : i == 2 ? kick[2] : i == 3 ? kick[3] : kick[4];
       float fi = float(i);
-      float m = smoothstep(0., 1., clamp(t * 1.32 - fi * .08, 0., 1.));
+      float m = smoothstep(0., 1., clamp(t * 1.3 - fi * .075, 0., 1.));
       float mid = sin(m * 3.14159);
-      vec2 o = mix(middle(from, i), middle(to, i), m);
-      o = rot(mid * .5) * o * (1. + mid * .28) + k.xy;            // swings out and round on its way
-      vec2 p = rot(-(k.z + mid * (fi - 2.) * .35)) * (q - o) / (1. + k.w);
+      float sa = shown(from, i), sb = shown(to, i);
+      if (sa + sb < .5) continue;
 
-      if (dot(p, p) > .55) continue;
-      float d = mix(piece(from, i, p), piece(to, i, p), m);
-      if (d > .2) continue;
+      /* Out along its own spoke, small, then back in as part of the next logo */
+      float spoke = fi * 1.2566 + 2.4;
+      vec2 o = mix(middle(from, i), middle(to, i), m) + vec2(cos(spoke), sin(spoke)) * mid * .3;
+      if (i == 0) o.y += seat * ((from == 2 ? 1. - m : 0.) + (to == 2 ? m : 0.));
+      float scale = mix(sa, sb, smoothstep(.2, .8, m)) * (1. - .5 * mid) * (1. + k.w);
+      if (scale < .03) continue;
+      vec2 p = rot(-(k.z + mid * (fi - 2.) * .5)) * (q - o - k.xy) / scale;
+      if (dot(p, p) > .5) continue;
 
-      /* Shade on whatever is behind */
-      float sh = mix(piece(from, i, p - vec2(.012, .05)), piece(to, i, p - vec2(.012, .05)), m);
-      col *= 1. - .42 * smoothstep(.07, -.04, sh);
-      if (d > soft) continue;
+      /* A tucked-away piece keeps the shape it has in the other logo */
+      float w = sa < .5 ? 1. : sb < .5 ? 0. : smoothstep(.36, .64, m);
+      float d = w <= 0. ? piece(from, i, p) : w >= 1. ? piece(to, i, p) : mix(piece(from, i, p), piece(to, i, p), w);
+      vec2 ps = p - vec2(.008, .035);
+      float sh = w <= 0. ? piece(from, i, ps) : w >= 1. ? piece(to, i, ps) : mix(piece(from, i, ps), piece(to, i, ps), w);
+      col *= 1. - .26 * smoothstep(.05, -.05, sh);                // soft shade on what lies behind
+      if (d > .03) continue;
 
+      vec4 ta = w < 1. ? art(from, p + middle(from, i)) * (1. - w) : vec4(0.);
+      vec4 tb = w > 0. ? art(to, p + middle(to, i)) * w : vec4(0.);
+      vec4 skin = ta + tb;
+      vec3 base = mix(paint(from, i), paint(to, i), w);
+      float cut = smoothstep(soft / scale, -soft / scale, d);
+      float whole = smoothstep(.0, .12, mid);
+      vec3 body = mix(base * (1.05 - p.y), skin.rgb / max(skin.a, .001), smoothstep(.1, .6, skin.a));
+      float a = mix(skin.a, cut, whole);
+
+      /* The picture already holds the light at rest; only what moves is added */
       vec2 e = vec2(.004, 0.);
-      vec2 grad = vec2(
-        mix(piece(from, i, p + e.xy), piece(to, i, p + e.xy), m) - mix(piece(from, i, p - e.xy), piece(to, i, p - e.xy), m),
-        mix(piece(from, i, p + e.yx), piece(to, i, p + e.yx), m) - mix(piece(from, i, p - e.yx), piece(to, i, p - e.yx), m));
-      grad /= max(length(grad), .0001);
-      float w = mix(edge(from, i), edge(to, i), m);
-      float b = clamp(-d / w, 0., 1.);
-      float s = (1. - b);
-      vec2 nx = grad * s + p * .32 * b;                           // a very slightly domed face
-      nx += tilt * .9;
-      nx = nx / max(1., length(nx) * 1.001);
-      vec3 N = vec3(nx, sqrt(max(0., 1. - dot(nx, nx))));
-      vec3 R = vec3(2. * N.z * N.xy, 2. * N.z * N.z - 1.);
-      vec2 r = R.xy - lamp;
+      float dx = w < .5 ? piece(from, i, p + e.xy) - piece(from, i, p - e.xy) : piece(to, i, p + e.xy) - piece(to, i, p - e.xy);
+      float dy = w < .5 ? piece(from, i, p + e.yx) - piece(from, i, p - e.yx) : piece(to, i, p + e.yx) - piece(to, i, p - e.yx);
+      vec2 g = vec2(dx, dy) / .008;
+      vec2 nx = g * pow(1. - clamp(-d / .07, 0., 1.), 1.4) * .85 + p * .35;
+      vec2 r = 2. * sqrt(max(0., 1. - min(1., dot(nx, nx)))) * nx - lamp * 1.5;
+      float moved = smoothstep(.02, .3, length(lamp));
+      body *= 1. - dot(nx, lamp) * .55;
+      body += vec3(1., .98, .94) * moved * .26 * softbox(r - vec2(.0, -.22), vec2(.34, .1), .12);
 
-      vec3 base = mix(paint(from, i), paint(to, i), m);
-      float up = clamp(.5 - p.y / .62, 0., 1.);
-      float key = clamp(dot(N, normalize(vec3(-.32, -.72, .62))), 0., 1.);
-
-      /* What the glossy surface mirrors: a window overhead, a strip each side, a low card */
-      float win = softbox(r - vec2(-.06, -.64), vec2(.52, .15), .05);
-      float ball = (from == 3 && i == 1 ? 1. - m : 0.) + (to == 3 && i == 1 ? m : 0.);
-      float side = softbox(r - vec2(.70, .02), vec2(.05, .46), .035) + .7 * softbox(r - vec2(-.74, .0), vec2(.045, .5), .035);
-      float low = softbox(r - vec2(0., .82), vec2(.42, .05), .05);
-      float sheen = softbox(vec2(R.x - lamp.x + .03, R.y - lamp.y + .165), vec2(.24, .085), .035) * b;
-
-      vec3 body;
-      if (i == 0) {
-        vec2 g = p / mix(from == 0 ? vec2(.14, .47) : vec2(.19, .12), to == 0 ? vec2(.14, .47) : vec2(.19, .12), m) - lamp * 1.6;
-        float band = softbox(g - vec2(.34, .0), vec2(.13, .5), .16) * b;
-        float dark = softbox(g - vec2(-.36, .28), vec2(.07, .3), .3) * b;
-        body = base * (.5 + .74 * key + .16 * up);
-        body = mix(body, vec3(.40, .20, .03), dark * .62 + .5 * low);
-        body = mix(body, vec3(1., .95, .76), clamp(win * .95 + side * .8 + band * .72, 0., 1.));
-        body += vec3(.25, .13, .02) * pow(s, 3.) * .5;
-      } else {
-        body = base * (.30 + .66 * key + .30 * up);
-        body = mix(body, base * .24, pow(clamp(N.y, 0., 1.), 1.6) * .85);   // underside
-        body = mix(body, vec3(1.), .13 * up * b);
-        win = mix(win, softbox(N.xy - lamp * .5 - vec2(-.2, -.42), vec2(.22, .1), .06) * 1.15, ball);
-        body += vec3(1.) * (win * .58 + side * .5 * (1. - ball) + sheen * .22 * (1. - ball));
-        body += base * low * .7 * (1. - ball);
-      }
-
-      /* Marks cut into the body: the keyhole and the tick */
-      if (i == 2 || i == 3 || i == 4 || i == 1) {
-        float lk = (from == 2 ? 1. - m : 0.) + (to == 2 ? m : 0.);
-        float bl = (from == 4 ? 1. - m : 0.) + (to == 4 ? m : 0.);
-        if (lk > .6) {
-          float h = min(length(p + vec2(0., .056)) - .078, max(abs(p.x) - .034, abs(p.y - .04) - .08));
-          float a = smoothstep(soft, -soft, h) * smoothstep(.6, .95, lk);
-          body = mix(body, vec3(.0, .055, .33) * (1. + .9 * smoothstep(-.02, .0, h)), a);
-        }
-        if (bl > .6) {
-          vec2 v = p - vec2(-.045, .092);
-          vec2 u = rot(.785) * v;
-          float h = min(max(abs(u.x) - .034, abs(u.y + .05) - .084), max(abs(u.y) - .034, abs(u.x - .123) - .157));
-          h = min(max(abs(v.x + v.y) * .7071 - .034, abs((v.x - v.y) * .7071 - .123) - .157),
-                  max(abs(v.x - v.y) * .7071 - .034, abs((v.x + v.y) * .7071 + .052) - .086));
-          float a = smoothstep(soft, -soft, h) * smoothstep(.6, .95, bl);
-          body = mix(body, vec3(.0, .19, .165) * (1. + .6 * smoothstep(-.012, .0, h)), a);
-        }
-      }
-      col = mix(col, body, smoothstep(soft, -soft, d));
+      col = mix(col, body, a);
     }
   }
 
