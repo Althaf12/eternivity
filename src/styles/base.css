@@ -119,6 +119,8 @@ p {
 }
 
 .app-root {
+  /* Keeps the home page's scene above the page's own background */
+  isolation: isolate;
   min-height: 100vh;
   display: grid;
   grid-template-rows: auto 1fr auto;
