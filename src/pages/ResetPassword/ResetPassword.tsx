@@ -26,7 +26,7 @@ export default function ResetPassword() {
       }, 1000);
       return () => clearTimeout(timer);
     } else if (isSuccess && countdown === 0) {
-      window.location.href = 'https://eternivity.com';
+      window.location.href = '/';
     }
   }, [isSuccess, countdown]);
 
@@ -98,7 +98,7 @@ export default function ResetPassword() {
           </p>
           <button
             className={styles['submit-btn']}
-            onClick={() => window.location.href = 'https://eternivity.com'}
+            onClick={() => window.location.href = '/'}
           >
             Go to the home page
           </button>
