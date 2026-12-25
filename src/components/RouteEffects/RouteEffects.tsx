@@ -1,23 +1,23 @@
 import { useEffect, useRef } from 'react'
 import { useLocation, useNavigationType } from 'react-router-dom'
+import { pages, siteUrl } from '../../config/seo'
 
-const titles: Record<string, string> = {
-  '/about': 'About',
-  '/contact': 'Contact',
-  '/profile': 'Account',
-  '/reset-password': 'Choose a new password',
-  '/login': 'Sign in',
-  '/register': 'Create account',
-  '/verify-otp': 'Two-step sign-in',
-  '/privacy': 'Privacy policy',
-  '/terms': 'Terms and conditions',
-  '/cookies': 'Cookie policy',
-  '/refunds': 'Refund policy',
-  '/safe-usage': 'Safe usage policy',
-  '/services/expense-tracker': 'Expense Tracker',
-  '/services/password-vault': 'Password Vault',
-  '/services/cricket-scorer': 'Cricket Scorer',
-  '/services/task-reminder': 'Task Reminder',
+/** Keeps the page's search details in step with the address, as the built HTML file for it has them. */
+function describe(pathname: string) {
+  const page = pages[pathname]
+  document.title = page?.title ?? 'Eternivity'
+  if (!page) return
+  document.querySelector('meta[name="description"]')?.setAttribute('content', page.description)
+  document.querySelector('link[rel="canonical"], meta[name="robots"]')?.remove()
+  const tag = document.createElement(page.noindex ? 'meta' : 'link')
+  if (tag instanceof HTMLLinkElement) {
+    tag.rel = 'canonical'
+    tag.href = siteUrl + pathname
+  } else {
+    tag.setAttribute('name', 'robots')
+    tag.setAttribute('content', 'noindex')
+  }
+  document.head.append(tag)
 }
 
 /**
@@ -30,7 +30,7 @@ export default function RouteEffects() {
   const previous = useRef(pathname)
 
   useEffect(() => {
-    document.title = titles[pathname] ? `${titles[pathname]} · Eternivity` : 'Eternivity'
+    describe(pathname)
     if (previous.current === pathname) return
     previous.current = pathname
     if (navigation !== 'POP') window.scrollTo(0, 0)
