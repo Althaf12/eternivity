@@ -15,7 +15,7 @@ interface Stop {
   top: number; low: number; high: number
   /** Middle of the logo before it on the page. */
   before: number
-  /** With no room beside the text: where on the scroll the logo sets off from the place before, and where it arrives. */
+  /** Where on the scroll the logo leaves the place before, and where it arrives. It travels when there is no room beside the text. */
   travels: boolean; leaves: number; lands: number
 }
 interface Spring { v: number; to: number; s: number }
@@ -108,11 +108,7 @@ export function start(canvas: HTMLCanvasElement, root: HTMLElement, onReady: () 
   /** How far a logo has formed: 0 when its section, or the logo itself, comes up the screen; 1 when it is in place. */
   const begun = (s: Stop, scroll: number) => {
     if (s.travels) return (scroll - s.leaves) / (Math.min(end, s.lands + H * 0.2) - s.leaves)
-    if (s.pinned) return (H * 0.84 - (s.top - scroll)) / (H * 0.46)
-    // As it comes into view, or once the logo before it is out of the way
-    const from = Math.max(H * 0.8, Math.min(H + s.size * 0.4, s.y - s.before + H * 0.08))
-    const to = Math.max(H * 0.5, s.y - end)
-    return (from - (s.y - scroll)) / Math.max(1, from - to)
+    return (scroll - s.leaves) / Math.max(1, s.lands - s.leaves)
   }
 
   const measure = () => {
@@ -146,10 +142,32 @@ export function start(canvas: HTMLCanvasElement, root: HTMLElement, onReady: () 
         s.travels = !s.pinned && !stops[n - 1].pinned && !still.matches
         s.leaves = Math.max(16, s.before - H * 0.22)
         s.lands = Math.max(s.leaves + 120, Math.min(end - 40, s.y - H * 0.74))
+        if (s.pinned) {
+          // On a tall screen several sections are in view at once. The logo still waits for the first scroll, and each
+          // change waits for the one before it, so every one plays out in full
+          const prev = stops[n - 1]
+          s.leaves = Math.max(prev.pinned ? prev.lands + H * 0.06 : 16, s.top - H * 0.84)
+          s.lands = Math.max(s.leaves + Math.min(H * 0.46, (s.top - prev.top) * 0.6), s.top - H * 0.38)
+        } else if (!s.travels) {
+          // It forms where it stands: as it comes into view, or once the logo before it is out of the way
+          const prev = stops[n - 1]
+          const from = Math.max(H * 0.8, Math.min(H + s.size * 0.4, s.y - s.before + H * 0.08))
+          s.leaves = Math.max(s.y - from, prev.pinned ? prev.lands + H * 0.06 : -Infinity)
+          s.lands = Math.max(s.leaves + 1, Math.min(end, s.y - H * 0.5))
+        }
       }
       if (s.pinned && stops[n - 1]?.pinned) s.low = -Infinity
       if (s.pinned && stops[n + 1]?.pinned) s.high = Infinity
     })
+    // Where the page is too short for all of them, the last ones start sooner so that each still completes
+    let limit = end
+    for (let n = stops.length - 1; n > 0 && !stops[n].travels; n--) {
+      const s = stops[n]
+      const room = s.pinned ? s.lands - s.leaves : Math.max(s.lands - s.leaves, H * 0.2)
+      s.lands = Math.min(s.lands, limit)
+      s.leaves = Math.max(16, Math.min(s.leaves, s.lands - Math.min(room, H * 0.2)))
+      limit = s.leaves
+    }
     wake()
   }
 
