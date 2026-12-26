@@ -25,7 +25,7 @@ const sections: LegalSection[] = [
     body: (
       <ul>
         <li>You must be 18 or older and able to enter into a contract.</li>
-        <li>Give an email address that is yours. We use it to reset your password.</li>
+        <li>Give an email address that is yours. We check it with a code and use it to reset your password.</li>
         <li>Keep your password and codes to yourself, and tell us at <Mail to={email.security} /> if someone else may have used your account.</li>
         <li>One account opens every app. You can stop at any time and delete it on your <Link to="/profile">account page</Link>.</li>
       </ul>

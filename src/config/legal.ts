@@ -28,4 +28,4 @@ export const email = {
 }
 
 /** Shown on every policy. Change it whenever the wording of one changes. */
-export const policiesUpdated = '24 December 2026'
+export const policiesUpdated = '26 December 2026'
