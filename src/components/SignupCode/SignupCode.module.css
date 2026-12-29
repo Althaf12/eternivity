@@ -1,0 +1,14 @@
+.address {
+  font-weight: 500;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.code {
+  letter-spacing: 0.4em;
+  text-indent: 0.4em;
+}
+
+.footer {
+  justify-content: space-between;
+}

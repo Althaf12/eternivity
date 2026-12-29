@@ -3,12 +3,14 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import type { CredentialResponse } from '@react-oauth/google';
 import { useAuth } from '../../context/AuthContext';
 import GoogleSignIn from '../../components/GoogleSignIn/GoogleSignIn';
+import SignupCode from '../../components/SignupCode/SignupCode';
 import PasswordStrength from '../../components/PasswordStrength/PasswordStrength';
+import { authService } from '../../services/authService';
 import { isSafeLocalPath as isValidFrom, isSafeRedirect } from '../../utils/redirect';
 import styles from './Register.module.css';
 
 export default function Register() {
-  const { isAuthenticated, register, googleLogin } = useAuth();
+  const { isAuthenticated, googleLogin } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const rawRedirectUri = searchParams.get('redirect_uri');
@@ -25,6 +27,8 @@ export default function Register() {
   const privacyRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  /** Set once the code is on its way: from then on the page asks for it. */
+  const [signupToken, setSignupToken] = useState<string | null>(null);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   // Redirect if already authenticated
@@ -60,7 +64,7 @@ export default function Register() {
 
     setIsLoading(true);
     try {
-      await register(username, email, password);
+      setSignupToken(await authService.register(username, email, password));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
@@ -98,6 +102,20 @@ export default function Register() {
       setIsGoogleLoading(false);
     }
   };
+
+  if (signupToken) {
+    // Once the code is right the person is signed in, and the check at the top sends them on
+    return (
+      <SignupCode
+        signupToken={signupToken}
+        email={email}
+        onBack={(reason) => {
+          setSignupToken(null);
+          setError(reason ?? '');
+        }}
+      />
+    );
+  }
 
   return (
     <section className={styles['auth-page']}>
@@ -141,7 +159,7 @@ export default function Register() {
               autoComplete="email"
               aria-describedby="email-help"
             />
-            <p id="email-help" className={styles.help}>For password resets and the reminders and reports you use</p>
+            <p id="email-help" className={styles.help}>We send a code to check it is yours. Also for password resets and the reminders and reports you use</p>
           </div>
 
           <div className={styles['form-group']}>

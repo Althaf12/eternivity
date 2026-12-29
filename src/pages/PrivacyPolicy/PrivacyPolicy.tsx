@@ -91,7 +91,7 @@ const sections: LegalSection[] = [
           rows={[
             ['Create your account and sign you in', 'Account data, sign-in records', 'Your consent, and the contract with you'],
             ['Run the apps you use', 'What you put into them', 'Your consent, and the contract with you'],
-            ['Send password resets, and the reminders, reports and alerts you can turn off in the apps', 'Email address and the related entries', 'Your consent, and the contract with you'],
+            ['Check that your email address is yours, send password resets, and the reminders, reports and alerts you can turn off in the apps', 'Email address and the related entries', 'Your consent, and the contract with you'],
             ['Keep accounts safe and find faults', 'Server records, sign-in records', 'Our legitimate interest in a secure service, and legal duties'],
             ['See which pages are used and how fast they load', 'Visit statistics', 'Our legitimate interest in improving the site'],
             ['Answer you', 'Your message', 'Your request'],
@@ -151,6 +151,7 @@ const sections: LegalSection[] = [
         </li>
         <li><strong>Items you delete in Cricket Scorer:</strong> hidden at once, and erased with your account or when you ask.</li>
         <li><strong>Sign-in records:</strong> deleted after the sign-in expires, normally 7 days after it was last renewed.</li>
+        <li><strong>Sign-ups that are not finished:</strong> kept for up to 30 minutes after we send the code, in the server’s memory only, then dropped.</li>
         <li><strong>Password reset links:</strong> valid for 30 minutes, then deleted by a daily clean-up.</li>
         <li><strong>Server records:</strong> as long as security and the law require.</li>
       </ul>

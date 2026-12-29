@@ -13,6 +13,14 @@ export class AccountClosingError extends Error {
   }
 }
 
+/** This sign-up is over (expired, too many wrong codes, or the name or address was taken): fill in the form again. */
+export class SignupEndedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'SignupEndedError';
+  }
+}
+
 function throwIfClosing(error: { code?: string; message: string; closingToken?: string; eraseOn?: string }): void {
   if (error.code === 'ACCOUNT_CLOSING' && error.closingToken && error.eraseOn) {
     throw new AccountClosingError(error.message, error.closingToken, error.eraseOn);
@@ -53,17 +61,17 @@ export const authService = {
   },
 
   /**
-   * Register new user
-   * Posts registration data to centralized SSO
+   * First step of creating an account: the server emails a 6-digit code.
+   * Returns the token that goes with the code for verifySignup.
    */
-  async register(username: string, email: string, password: string): Promise<void> {
+  async register(username: string, email: string, password: string): Promise<string> {
     const response = await fetch(`${config.api.auth.baseUrl}/api/auth/register`, {
       method: 'POST',
       credentials: 'include', // REQUIRED for cookies
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ username, email, password }),
+      body: JSON.stringify({ username, email, password, emailCode: true }),
     });
 
     if (!response.ok) {
@@ -71,7 +79,40 @@ export const authService = {
       throw new Error(error.message || 'Registration failed');
     }
 
-    // SSO sets HttpOnly cookies - no need to handle tokens manually
+    return (await response.json()).signupToken;
+  },
+
+  /**
+   * Second step: the code from the email. Creates the account and signs in (HttpOnly cookies)
+   */
+  async verifySignup(signupToken: string, code: string): Promise<void> {
+    await this.signupStep('verify', { signupToken, code }, 'Your code could not be checked. Try again.');
+  },
+
+  /**
+   * Emails a new code; the one before it stops working
+   */
+  async resendSignupCode(signupToken: string): Promise<void> {
+    await this.signupStep('resend', { signupToken }, 'The email could not be sent. Try again.');
+  },
+
+  async signupStep(step: 'verify' | 'resend', body: object, fallback: string): Promise<void> {
+    const response = await fetch(`${config.api.auth.baseUrl}/api/auth/register/${step}`, {
+      method: 'POST',
+      credentials: 'include', // REQUIRED for cookies
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ message: '' }));
+      if (error.code === 'SIGNUP_ENDED' || error.code === 'ALREADY_EXISTS') {
+        throw new SignupEndedError(error.message);
+      }
+      throw new Error(error.message || fallback);
+    }
   },
 
   /**

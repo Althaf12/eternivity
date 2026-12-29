@@ -8,7 +8,7 @@ interface AuthContextType {
   isLoading: boolean;
   isAuthenticated: boolean;
   login: (username: string, password: string) => Promise<LoginResponse | void>;
-  register: (username: string, email: string, password: string) => Promise<void>;
+  completeSignup: (signupToken: string, code: string) => Promise<void>;
   googleLogin: (credential: string) => Promise<LoginResponse | void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -120,10 +120,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   /**
-   * Register new user
+   * Finish creating an account with the code from the email, and sign in
    */
-  const register = async (username: string, email: string, password: string) => {
-    await authService.register(username, email, password);
+  const completeSignup = async (signupToken: string, code: string) => {
+    await authService.verifySignup(signupToken, code);
     const userData = await authService.getCurrentUser();
     setUser(userData);
     
@@ -183,7 +183,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isLoading,
         isAuthenticated: !!user,
         login,
-        register,
+        completeSignup,
         googleLogin,
         logout,
         refreshUser,
