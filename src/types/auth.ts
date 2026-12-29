@@ -7,6 +7,7 @@ export interface User {
   hasPassword: boolean;
   authProviders: string[];
   mfaEnabled?: boolean;
+  role?: 'ADMIN' | 'USER';
 }
 
 export interface LoginResponse {
