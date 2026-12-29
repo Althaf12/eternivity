@@ -254,6 +254,10 @@ export default function Profile() {
             <span>Email</span>
             <span>{user?.email}</span>
           </div>
+          <div className={styles['info-row']}>
+            <span>Role</span>
+            <span>{user?.role === 'ADMIN' ? 'Admin' : 'User'}</span>
+          </div>
 
           <div className={styles.actions}>
             {needsPasswordSetup ? (
