@@ -127,6 +127,13 @@ const sections: LegalSection[] = [
           <li><strong>Authorities,</strong> when the law requires it.</li>
         </ul>
         <p>These companies may process data in countries other than yours.</p>
+        <h3>Who can see it here</h3>
+        <p>
+          Only the person who runs Eternivity, named at the top. They can look at account data, server records and what is
+          stored in Expense Tracker, Cricket Scorer and Task Reminder, and do so only to find faults, keep the service safe
+          or help you. The tool for this needs a second sign-in code, can only read, and records every look. It does not
+          show passwords, sign-in keys, receipt pictures or anything you keep in Password Vault.
+        </p>
         <h3>Google user data</h3>
         <p>
           Eternivity’s use and transfer of information received from Google APIs follows the{' '}
